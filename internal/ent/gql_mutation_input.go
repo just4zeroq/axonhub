@@ -1547,6 +1547,9 @@ type CreateUserInput struct {
 	Password       string
 	FirstName      *string
 	LastName       *string
+	Nickname       *string
+	TokenBalance   *int64
+	Phone          *string
 	Avatar         *string
 	IsOwner        *bool
 	Scopes         []string
@@ -1569,6 +1572,15 @@ func (i *CreateUserInput) Mutate(m *UserMutation) {
 	}
 	if v := i.LastName; v != nil {
 		m.SetLastName(*v)
+	}
+	if v := i.Nickname; v != nil {
+		m.SetNickname(*v)
+	}
+	if v := i.TokenBalance; v != nil {
+		m.SetTokenBalance(*v)
+	}
+	if v := i.Phone; v != nil {
+		m.SetPhone(*v)
 	}
 	if v := i.Avatar; v != nil {
 		m.SetAvatar(*v)
@@ -1601,6 +1613,9 @@ type UpdateUserInput struct {
 	Password         *string
 	FirstName        *string
 	LastName         *string
+	Nickname         *string
+	TokenBalance     *int64
+	Phone            *string
 	ClearAvatar      bool
 	Avatar           *string
 	IsOwner          *bool
@@ -1634,6 +1649,15 @@ func (i *UpdateUserInput) Mutate(m *UserMutation) {
 	}
 	if v := i.LastName; v != nil {
 		m.SetLastName(*v)
+	}
+	if v := i.Nickname; v != nil {
+		m.SetNickname(*v)
+	}
+	if v := i.TokenBalance; v != nil {
+		m.SetTokenBalance(*v)
+	}
+	if v := i.Phone; v != nil {
+		m.SetPhone(*v)
 	}
 	if i.ClearAvatar {
 		m.ClearAvatar()

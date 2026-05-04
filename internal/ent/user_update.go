@@ -148,6 +148,55 @@ func (_u *UserUpdate) SetNillableLastName(v *string) *UserUpdate {
 	return _u
 }
 
+// SetNickname sets the "nickname" field.
+func (_u *UserUpdate) SetNickname(v string) *UserUpdate {
+	_u.mutation.SetNickname(v)
+	return _u
+}
+
+// SetNillableNickname sets the "nickname" field if the given value is not nil.
+func (_u *UserUpdate) SetNillableNickname(v *string) *UserUpdate {
+	if v != nil {
+		_u.SetNickname(*v)
+	}
+	return _u
+}
+
+// SetTokenBalance sets the "token_balance" field.
+func (_u *UserUpdate) SetTokenBalance(v int64) *UserUpdate {
+	_u.mutation.ResetTokenBalance()
+	_u.mutation.SetTokenBalance(v)
+	return _u
+}
+
+// SetNillableTokenBalance sets the "token_balance" field if the given value is not nil.
+func (_u *UserUpdate) SetNillableTokenBalance(v *int64) *UserUpdate {
+	if v != nil {
+		_u.SetTokenBalance(*v)
+	}
+	return _u
+}
+
+// AddTokenBalance adds value to the "token_balance" field.
+func (_u *UserUpdate) AddTokenBalance(v int64) *UserUpdate {
+	_u.mutation.AddTokenBalance(v)
+	return _u
+}
+
+// SetPhone sets the "phone" field.
+func (_u *UserUpdate) SetPhone(v string) *UserUpdate {
+	_u.mutation.SetPhone(v)
+	return _u
+}
+
+// SetNillablePhone sets the "phone" field if the given value is not nil.
+func (_u *UserUpdate) SetNillablePhone(v *string) *UserUpdate {
+	if v != nil {
+		_u.SetPhone(*v)
+	}
+	return _u
+}
+
 // SetAvatar sets the "avatar" field.
 func (_u *UserUpdate) SetAvatar(v string) *UserUpdate {
 	_u.mutation.SetAvatar(v)
@@ -553,6 +602,18 @@ func (_u *UserUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.LastName(); ok {
 		_spec.SetField(user.FieldLastName, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.Nickname(); ok {
+		_spec.SetField(user.FieldNickname, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.TokenBalance(); ok {
+		_spec.SetField(user.FieldTokenBalance, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedTokenBalance(); ok {
+		_spec.AddField(user.FieldTokenBalance, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.Phone(); ok {
+		_spec.SetField(user.FieldPhone, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Avatar(); ok {
 		_spec.SetField(user.FieldAvatar, field.TypeString, value)
@@ -1046,6 +1107,55 @@ func (_u *UserUpdateOne) SetNillableLastName(v *string) *UserUpdateOne {
 	return _u
 }
 
+// SetNickname sets the "nickname" field.
+func (_u *UserUpdateOne) SetNickname(v string) *UserUpdateOne {
+	_u.mutation.SetNickname(v)
+	return _u
+}
+
+// SetNillableNickname sets the "nickname" field if the given value is not nil.
+func (_u *UserUpdateOne) SetNillableNickname(v *string) *UserUpdateOne {
+	if v != nil {
+		_u.SetNickname(*v)
+	}
+	return _u
+}
+
+// SetTokenBalance sets the "token_balance" field.
+func (_u *UserUpdateOne) SetTokenBalance(v int64) *UserUpdateOne {
+	_u.mutation.ResetTokenBalance()
+	_u.mutation.SetTokenBalance(v)
+	return _u
+}
+
+// SetNillableTokenBalance sets the "token_balance" field if the given value is not nil.
+func (_u *UserUpdateOne) SetNillableTokenBalance(v *int64) *UserUpdateOne {
+	if v != nil {
+		_u.SetTokenBalance(*v)
+	}
+	return _u
+}
+
+// AddTokenBalance adds value to the "token_balance" field.
+func (_u *UserUpdateOne) AddTokenBalance(v int64) *UserUpdateOne {
+	_u.mutation.AddTokenBalance(v)
+	return _u
+}
+
+// SetPhone sets the "phone" field.
+func (_u *UserUpdateOne) SetPhone(v string) *UserUpdateOne {
+	_u.mutation.SetPhone(v)
+	return _u
+}
+
+// SetNillablePhone sets the "phone" field if the given value is not nil.
+func (_u *UserUpdateOne) SetNillablePhone(v *string) *UserUpdateOne {
+	if v != nil {
+		_u.SetPhone(*v)
+	}
+	return _u
+}
+
 // SetAvatar sets the "avatar" field.
 func (_u *UserUpdateOne) SetAvatar(v string) *UserUpdateOne {
 	_u.mutation.SetAvatar(v)
@@ -1481,6 +1591,18 @@ func (_u *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) {
 	}
 	if value, ok := _u.mutation.LastName(); ok {
 		_spec.SetField(user.FieldLastName, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.Nickname(); ok {
+		_spec.SetField(user.FieldNickname, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.TokenBalance(); ok {
+		_spec.SetField(user.FieldTokenBalance, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedTokenBalance(); ok {
+		_spec.AddField(user.FieldTokenBalance, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.Phone(); ok {
+		_spec.SetField(user.FieldPhone, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Avatar(); ok {
 		_spec.SetField(user.FieldAvatar, field.TypeString, value)

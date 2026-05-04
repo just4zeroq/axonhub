@@ -224,6 +224,23 @@ var (
 			},
 		},
 	}
+	// ConversationsColumns holds the columns for the "conversations" table.
+	ConversationsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: schema.Expr("CURRENT_TIMESTAMP")},
+		{Name: "updated_at", Type: field.TypeTime, Default: schema.Expr("CURRENT_TIMESTAMP")},
+		{Name: "deleted_at", Type: field.TypeInt, Default: 0},
+		{Name: "user_id", Type: field.TypeInt},
+		{Name: "target_type", Type: field.TypeString},
+		{Name: "target_id", Type: field.TypeInt},
+		{Name: "title", Type: field.TypeString, Default: ""},
+	}
+	// ConversationsTable holds the schema information for the "conversations" table.
+	ConversationsTable = &schema.Table{
+		Name:       "conversations",
+		Columns:    ConversationsColumns,
+		PrimaryKey: []*schema.Column{ConversationsColumns[0]},
+	}
 	// DataStoragesColumns holds the columns for the "data_storages" table.
 	DataStoragesColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
@@ -249,6 +266,23 @@ var (
 				Columns: []*schema.Column{DataStoragesColumns[4]},
 			},
 		},
+	}
+	// MessagesColumns holds the columns for the "messages" table.
+	MessagesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: schema.Expr("CURRENT_TIMESTAMP")},
+		{Name: "updated_at", Type: field.TypeTime, Default: schema.Expr("CURRENT_TIMESTAMP")},
+		{Name: "deleted_at", Type: field.TypeInt, Default: 0},
+		{Name: "conversation_id", Type: field.TypeInt},
+		{Name: "role", Type: field.TypeString},
+		{Name: "content", Type: field.TypeString, Size: 2147483647},
+		{Name: "token_usage", Type: field.TypeInt, Default: 0},
+	}
+	// MessagesTable holds the schema information for the "messages" table.
+	MessagesTable = &schema.Table{
+		Name:       "messages",
+		Columns:    MessagesColumns,
+		PrimaryKey: []*schema.Column{MessagesColumns[0]},
 	}
 	// ModelsColumns holds the columns for the "models" table.
 	ModelsColumns = []*schema.Column{
@@ -645,6 +679,49 @@ var (
 			},
 		},
 	}
+	// SharerApplicationsColumns holds the columns for the "sharer_applications" table.
+	SharerApplicationsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: schema.Expr("CURRENT_TIMESTAMP")},
+		{Name: "updated_at", Type: field.TypeTime, Default: schema.Expr("CURRENT_TIMESTAMP")},
+		{Name: "deleted_at", Type: field.TypeInt, Default: 0},
+		{Name: "user_id", Type: field.TypeInt, Nullable: true},
+		{Name: "email", Type: field.TypeString},
+		{Name: "telegram", Type: field.TypeString, Nullable: true},
+		{Name: "wechat", Type: field.TypeString, Nullable: true},
+		{Name: "phone", Type: field.TypeString, Nullable: true},
+		{Name: "bio", Type: field.TypeString, Nullable: true, Size: 2147483647},
+		{Name: "motivation", Type: field.TypeString, Size: 2147483647},
+		{Name: "status", Type: field.TypeEnum, Enums: []string{"pending", "approved", "rejected"}, Default: "pending"},
+	}
+	// SharerApplicationsTable holds the schema information for the "sharer_applications" table.
+	SharerApplicationsTable = &schema.Table{
+		Name:       "sharer_applications",
+		Columns:    SharerApplicationsColumns,
+		PrimaryKey: []*schema.Column{SharerApplicationsColumns[0]},
+	}
+	// SkillsColumns holds the columns for the "skills" table.
+	SkillsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: schema.Expr("CURRENT_TIMESTAMP")},
+		{Name: "updated_at", Type: field.TypeTime, Default: schema.Expr("CURRENT_TIMESTAMP")},
+		{Name: "deleted_at", Type: field.TypeInt, Default: 0},
+		{Name: "name", Type: field.TypeString},
+		{Name: "description", Type: field.TypeString, Size: 2147483647, Default: ""},
+		{Name: "icon", Type: field.TypeString, Default: ""},
+		{Name: "system_prompt", Type: field.TypeString, Size: 2147483647},
+		{Name: "category", Type: field.TypeString, Default: ""},
+		{Name: "tags", Type: field.TypeJSON, Nullable: true},
+		{Name: "model_id", Type: field.TypeString, Nullable: true},
+		{Name: "status", Type: field.TypeString, Default: "enabled"},
+		{Name: "created_by", Type: field.TypeInt, Nullable: true},
+	}
+	// SkillsTable holds the schema information for the "skills" table.
+	SkillsTable = &schema.Table{
+		Name:       "skills",
+		Columns:    SkillsColumns,
+		PrimaryKey: []*schema.Column{SkillsColumns[0]},
+	}
 	// SystemsColumns holds the columns for the "systems" table.
 	SystemsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
@@ -693,6 +770,25 @@ var (
 				Columns: []*schema.Column{ThreadsColumns[3]},
 			},
 		},
+	}
+	// TokenTransactionsColumns holds the columns for the "token_transactions" table.
+	TokenTransactionsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: schema.Expr("CURRENT_TIMESTAMP")},
+		{Name: "updated_at", Type: field.TypeTime, Default: schema.Expr("CURRENT_TIMESTAMP")},
+		{Name: "deleted_at", Type: field.TypeInt, Default: 0},
+		{Name: "user_id", Type: field.TypeInt},
+		{Name: "amount", Type: field.TypeInt64},
+		{Name: "balance_snapshot", Type: field.TypeInt64},
+		{Name: "type", Type: field.TypeString},
+		{Name: "ref_type", Type: field.TypeString, Nullable: true},
+		{Name: "ref_id", Type: field.TypeInt, Nullable: true},
+	}
+	// TokenTransactionsTable holds the schema information for the "token_transactions" table.
+	TokenTransactionsTable = &schema.Table{
+		Name:       "token_transactions",
+		Columns:    TokenTransactionsColumns,
+		PrimaryKey: []*schema.Column{TokenTransactionsColumns[0]},
 	}
 	// TracesColumns holds the columns for the "traces" table.
 	TracesColumns = []*schema.Column{
@@ -838,6 +934,9 @@ var (
 		{Name: "password", Type: field.TypeString},
 		{Name: "first_name", Type: field.TypeString, Default: ""},
 		{Name: "last_name", Type: field.TypeString, Default: ""},
+		{Name: "nickname", Type: field.TypeString, Default: ""},
+		{Name: "token_balance", Type: field.TypeInt64, Default: 0},
+		{Name: "phone", Type: field.TypeString, Default: ""},
 		{Name: "avatar", Type: field.TypeString, Nullable: true, SchemaType: map[string]string{"mysql": "mediumtext"}},
 		{Name: "is_owner", Type: field.TypeBool, Default: false},
 		{Name: "scopes", Type: field.TypeJSON, Nullable: true},
@@ -937,6 +1036,29 @@ var (
 			},
 		},
 	}
+	// UserSkillsColumns holds the columns for the "user_skills" table.
+	UserSkillsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: schema.Expr("CURRENT_TIMESTAMP")},
+		{Name: "updated_at", Type: field.TypeTime, Default: schema.Expr("CURRENT_TIMESTAMP")},
+		{Name: "deleted_at", Type: field.TypeInt, Default: 0},
+		{Name: "user_id", Type: field.TypeInt},
+		{Name: "skill_id", Type: field.TypeInt},
+		{Name: "enabled", Type: field.TypeBool, Default: true},
+	}
+	// UserSkillsTable holds the schema information for the "user_skills" table.
+	UserSkillsTable = &schema.Table{
+		Name:       "user_skills",
+		Columns:    UserSkillsColumns,
+		PrimaryKey: []*schema.Column{UserSkillsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "userskill_user_id_skill_id_deleted_at",
+				Unique:  true,
+				Columns: []*schema.Column{UserSkillsColumns[4], UserSkillsColumns[5], UserSkillsColumns[3]},
+			},
+		},
+	}
 	// ProjectPromptsColumns holds the columns for the "project_prompts" table.
 	ProjectPromptsColumns = []*schema.Column{
 		{Name: "project_id", Type: field.TypeInt},
@@ -970,7 +1092,9 @@ var (
 		ChannelModelPriceVersionsTable,
 		ChannelOverrideTemplatesTable,
 		ChannelProbesTable,
+		ConversationsTable,
 		DataStoragesTable,
+		MessagesTable,
 		ModelsTable,
 		OidcIdentitiesTable,
 		ProjectsTable,
@@ -980,13 +1104,17 @@ var (
 		RequestsTable,
 		RequestExecutionsTable,
 		RolesTable,
+		SharerApplicationsTable,
+		SkillsTable,
 		SystemsTable,
 		ThreadsTable,
+		TokenTransactionsTable,
 		TracesTable,
 		UsageLogsTable,
 		UsersTable,
 		UserProjectsTable,
 		UserRolesTable,
+		UserSkillsTable,
 		ProjectPromptsTable,
 	}
 )

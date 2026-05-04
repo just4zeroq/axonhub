@@ -36,6 +36,12 @@ const (
 	FieldFirstName = "first_name"
 	// FieldLastName holds the string denoting the last_name field in the database.
 	FieldLastName = "last_name"
+	// FieldNickname holds the string denoting the nickname field in the database.
+	FieldNickname = "nickname"
+	// FieldTokenBalance holds the string denoting the token_balance field in the database.
+	FieldTokenBalance = "token_balance"
+	// FieldPhone holds the string denoting the phone field in the database.
+	FieldPhone = "phone"
 	// FieldAvatar holds the string denoting the avatar field in the database.
 	FieldAvatar = "avatar"
 	// FieldIsOwner holds the string denoting the is_owner field in the database.
@@ -117,6 +123,9 @@ var Columns = []string{
 	FieldPassword,
 	FieldFirstName,
 	FieldLastName,
+	FieldNickname,
+	FieldTokenBalance,
+	FieldPhone,
 	FieldAvatar,
 	FieldIsOwner,
 	FieldScopes,
@@ -164,6 +173,12 @@ var (
 	DefaultFirstName string
 	// DefaultLastName holds the default value on creation for the "last_name" field.
 	DefaultLastName string
+	// DefaultNickname holds the default value on creation for the "nickname" field.
+	DefaultNickname string
+	// DefaultTokenBalance holds the default value on creation for the "token_balance" field.
+	DefaultTokenBalance int64
+	// DefaultPhone holds the default value on creation for the "phone" field.
+	DefaultPhone string
 	// DefaultIsOwner holds the default value on creation for the "is_owner" field.
 	DefaultIsOwner bool
 	// DefaultScopes holds the default value on creation for the "scopes" field.
@@ -247,6 +262,21 @@ func ByFirstName(opts ...sql.OrderTermOption) OrderOption {
 // ByLastName orders the results by the last_name field.
 func ByLastName(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldLastName, opts...).ToFunc()
+}
+
+// ByNickname orders the results by the nickname field.
+func ByNickname(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldNickname, opts...).ToFunc()
+}
+
+// ByTokenBalance orders the results by the token_balance field.
+func ByTokenBalance(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldTokenBalance, opts...).ToFunc()
+}
+
+// ByPhone orders the results by the phone field.
+func ByPhone(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPhone, opts...).ToFunc()
 }
 
 // ByAvatar orders the results by the avatar field.

@@ -42,6 +42,9 @@ func (User) Fields() []ent.Field {
 		field.String("password").Sensitive(),
 		field.String("first_name").Default(""),
 		field.String("last_name").Default(""),
+		field.String("nickname").Default(""),
+		field.Int64("token_balance").Default(0),
+		field.String("phone").Default(""),
 		field.String("avatar").Optional().Comment("用户头像URL").SchemaType(
 			map[string]string{
 				// The avatar is stored as base64 image, it is too long to store in varchar, so we use mediumtext to store it.

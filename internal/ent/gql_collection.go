@@ -16,7 +16,9 @@ import (
 	"github.com/looplj/axonhub/internal/ent/channelmodelpriceversion"
 	"github.com/looplj/axonhub/internal/ent/channeloverridetemplate"
 	"github.com/looplj/axonhub/internal/ent/channelprobe"
+	"github.com/looplj/axonhub/internal/ent/conversation"
 	"github.com/looplj/axonhub/internal/ent/datastorage"
+	"github.com/looplj/axonhub/internal/ent/message"
 	"github.com/looplj/axonhub/internal/ent/model"
 	"github.com/looplj/axonhub/internal/ent/oidcidentity"
 	"github.com/looplj/axonhub/internal/ent/project"
@@ -26,13 +28,17 @@ import (
 	"github.com/looplj/axonhub/internal/ent/request"
 	"github.com/looplj/axonhub/internal/ent/requestexecution"
 	"github.com/looplj/axonhub/internal/ent/role"
+	"github.com/looplj/axonhub/internal/ent/sharerapplication"
+	"github.com/looplj/axonhub/internal/ent/skill"
 	"github.com/looplj/axonhub/internal/ent/system"
 	"github.com/looplj/axonhub/internal/ent/thread"
+	"github.com/looplj/axonhub/internal/ent/tokentransaction"
 	"github.com/looplj/axonhub/internal/ent/trace"
 	"github.com/looplj/axonhub/internal/ent/usagelog"
 	"github.com/looplj/axonhub/internal/ent/user"
 	"github.com/looplj/axonhub/internal/ent/userproject"
 	"github.com/looplj/axonhub/internal/ent/userrole"
+	"github.com/looplj/axonhub/internal/ent/userskill"
 )
 
 // CollectFields tells the query-builder to eagerly load connected nodes by resolver context.
@@ -1309,6 +1315,120 @@ func newChannelProbePaginateArgs(rv map[string]any) *channelprobePaginateArgs {
 }
 
 // CollectFields tells the query-builder to eagerly load connected nodes by resolver context.
+func (_q *ConversationQuery) CollectFields(ctx context.Context, satisfies ...string) (*ConversationQuery, error) {
+	fc := graphql.GetFieldContext(ctx)
+	if fc == nil {
+		return _q, nil
+	}
+	if err := _q.collectField(ctx, false, graphql.GetOperationContext(ctx), fc.Field, nil, satisfies...); err != nil {
+		return nil, err
+	}
+	return _q, nil
+}
+
+func (_q *ConversationQuery) collectField(ctx context.Context, oneNode bool, opCtx *graphql.OperationContext, collected graphql.CollectedField, path []string, satisfies ...string) error {
+	path = append([]string(nil), path...)
+	var (
+		unknownSeen    bool
+		fieldSeen      = make(map[string]struct{}, len(conversation.Columns))
+		selectedFields = []string{conversation.FieldID}
+	)
+	for _, field := range graphql.CollectFields(opCtx, collected.Selections, satisfies) {
+		switch field.Name {
+		case "createdAt":
+			if _, ok := fieldSeen[conversation.FieldCreatedAt]; !ok {
+				selectedFields = append(selectedFields, conversation.FieldCreatedAt)
+				fieldSeen[conversation.FieldCreatedAt] = struct{}{}
+			}
+		case "updatedAt":
+			if _, ok := fieldSeen[conversation.FieldUpdatedAt]; !ok {
+				selectedFields = append(selectedFields, conversation.FieldUpdatedAt)
+				fieldSeen[conversation.FieldUpdatedAt] = struct{}{}
+			}
+		case "userID":
+			if _, ok := fieldSeen[conversation.FieldUserID]; !ok {
+				selectedFields = append(selectedFields, conversation.FieldUserID)
+				fieldSeen[conversation.FieldUserID] = struct{}{}
+			}
+		case "targetType":
+			if _, ok := fieldSeen[conversation.FieldTargetType]; !ok {
+				selectedFields = append(selectedFields, conversation.FieldTargetType)
+				fieldSeen[conversation.FieldTargetType] = struct{}{}
+			}
+		case "targetID":
+			if _, ok := fieldSeen[conversation.FieldTargetID]; !ok {
+				selectedFields = append(selectedFields, conversation.FieldTargetID)
+				fieldSeen[conversation.FieldTargetID] = struct{}{}
+			}
+		case "title":
+			if _, ok := fieldSeen[conversation.FieldTitle]; !ok {
+				selectedFields = append(selectedFields, conversation.FieldTitle)
+				fieldSeen[conversation.FieldTitle] = struct{}{}
+			}
+		case "id":
+		case "__typename":
+		default:
+			unknownSeen = true
+		}
+	}
+	if !unknownSeen {
+		_q.Select(selectedFields...)
+	}
+	return nil
+}
+
+type conversationPaginateArgs struct {
+	first, last   *int
+	after, before *Cursor
+	opts          []ConversationPaginateOption
+}
+
+func newConversationPaginateArgs(rv map[string]any) *conversationPaginateArgs {
+	args := &conversationPaginateArgs{}
+	if rv == nil {
+		return args
+	}
+	if v := rv[firstField]; v != nil {
+		args.first = v.(*int)
+	}
+	if v := rv[lastField]; v != nil {
+		args.last = v.(*int)
+	}
+	if v := rv[afterField]; v != nil {
+		args.after = v.(*Cursor)
+	}
+	if v := rv[beforeField]; v != nil {
+		args.before = v.(*Cursor)
+	}
+	if v, ok := rv[orderByField]; ok {
+		switch v := v.(type) {
+		case map[string]any:
+			var (
+				err1, err2 error
+				order      = &ConversationOrder{Field: &ConversationOrderField{}, Direction: entgql.OrderDirectionAsc}
+			)
+			if d, ok := v[directionField]; ok {
+				err1 = order.Direction.UnmarshalGQL(d)
+			}
+			if f, ok := v[fieldField]; ok {
+				err2 = order.Field.UnmarshalGQL(f)
+			}
+			if err1 == nil && err2 == nil {
+				args.opts = append(args.opts, WithConversationOrder(order))
+			}
+		case *ConversationOrder:
+			if v != nil {
+				args.opts = append(args.opts, WithConversationOrder(v))
+			}
+		}
+	}
+	if v, ok := rv[whereField].(*ConversationWhereInput); ok {
+		args.opts = append(args.opts, WithConversationFilter(v.Filter))
+	}
+	return args
+}
+
+// CollectFields tells the query-builder to eagerly load connected nodes by resolver context.
 func (_q *DataStorageQuery) CollectFields(ctx context.Context, satisfies ...string) (*DataStorageQuery, error) {
 	fc := graphql.GetFieldContext(ctx)
 	if fc == nil {
@@ -1606,6 +1726,120 @@ func newDataStoragePaginateArgs(rv map[string]any) *datastoragePaginateArgs {
 	}
 	if v, ok := rv[whereField].(*DataStorageWhereInput); ok {
 		args.opts = append(args.opts, WithDataStorageFilter(v.Filter))
+	}
+	return args
+}
+
+// CollectFields tells the query-builder to eagerly load connected nodes by resolver context.
+func (_q *MessageQuery) CollectFields(ctx context.Context, satisfies ...string) (*MessageQuery, error) {
+	fc := graphql.GetFieldContext(ctx)
+	if fc == nil {
+		return _q, nil
+	}
+	if err := _q.collectField(ctx, false, graphql.GetOperationContext(ctx), fc.Field, nil, satisfies...); err != nil {
+		return nil, err
+	}
+	return _q, nil
+}
+
+func (_q *MessageQuery) collectField(ctx context.Context, oneNode bool, opCtx *graphql.OperationContext, collected graphql.CollectedField, path []string, satisfies ...string) error {
+	path = append([]string(nil), path...)
+	var (
+		unknownSeen    bool
+		fieldSeen      = make(map[string]struct{}, len(message.Columns))
+		selectedFields = []string{message.FieldID}
+	)
+	for _, field := range graphql.CollectFields(opCtx, collected.Selections, satisfies) {
+		switch field.Name {
+		case "createdAt":
+			if _, ok := fieldSeen[message.FieldCreatedAt]; !ok {
+				selectedFields = append(selectedFields, message.FieldCreatedAt)
+				fieldSeen[message.FieldCreatedAt] = struct{}{}
+			}
+		case "updatedAt":
+			if _, ok := fieldSeen[message.FieldUpdatedAt]; !ok {
+				selectedFields = append(selectedFields, message.FieldUpdatedAt)
+				fieldSeen[message.FieldUpdatedAt] = struct{}{}
+			}
+		case "conversationID":
+			if _, ok := fieldSeen[message.FieldConversationID]; !ok {
+				selectedFields = append(selectedFields, message.FieldConversationID)
+				fieldSeen[message.FieldConversationID] = struct{}{}
+			}
+		case "role":
+			if _, ok := fieldSeen[message.FieldRole]; !ok {
+				selectedFields = append(selectedFields, message.FieldRole)
+				fieldSeen[message.FieldRole] = struct{}{}
+			}
+		case "content":
+			if _, ok := fieldSeen[message.FieldContent]; !ok {
+				selectedFields = append(selectedFields, message.FieldContent)
+				fieldSeen[message.FieldContent] = struct{}{}
+			}
+		case "tokenUsage":
+			if _, ok := fieldSeen[message.FieldTokenUsage]; !ok {
+				selectedFields = append(selectedFields, message.FieldTokenUsage)
+				fieldSeen[message.FieldTokenUsage] = struct{}{}
+			}
+		case "id":
+		case "__typename":
+		default:
+			unknownSeen = true
+		}
+	}
+	if !unknownSeen {
+		_q.Select(selectedFields...)
+	}
+	return nil
+}
+
+type messagePaginateArgs struct {
+	first, last   *int
+	after, before *Cursor
+	opts          []MessagePaginateOption
+}
+
+func newMessagePaginateArgs(rv map[string]any) *messagePaginateArgs {
+	args := &messagePaginateArgs{}
+	if rv == nil {
+		return args
+	}
+	if v := rv[firstField]; v != nil {
+		args.first = v.(*int)
+	}
+	if v := rv[lastField]; v != nil {
+		args.last = v.(*int)
+	}
+	if v := rv[afterField]; v != nil {
+		args.after = v.(*Cursor)
+	}
+	if v := rv[beforeField]; v != nil {
+		args.before = v.(*Cursor)
+	}
+	if v, ok := rv[orderByField]; ok {
+		switch v := v.(type) {
+		case map[string]any:
+			var (
+				err1, err2 error
+				order      = &MessageOrder{Field: &MessageOrderField{}, Direction: entgql.OrderDirectionAsc}
+			)
+			if d, ok := v[directionField]; ok {
+				err1 = order.Direction.UnmarshalGQL(d)
+			}
+			if f, ok := v[fieldField]; ok {
+				err2 = order.Field.UnmarshalGQL(f)
+			}
+			if err1 == nil && err2 == nil {
+				args.opts = append(args.opts, WithMessageOrder(order))
+			}
+		case *MessageOrder:
+			if v != nil {
+				args.opts = append(args.opts, WithMessageOrder(v))
+			}
+		}
+	}
+	if v, ok := rv[whereField].(*MessageWhereInput); ok {
+		args.opts = append(args.opts, WithMessageFilter(v.Filter))
 	}
 	return args
 }
@@ -4314,6 +4548,279 @@ func newRolePaginateArgs(rv map[string]any) *rolePaginateArgs {
 }
 
 // CollectFields tells the query-builder to eagerly load connected nodes by resolver context.
+func (_q *SharerApplicationQuery) CollectFields(ctx context.Context, satisfies ...string) (*SharerApplicationQuery, error) {
+	fc := graphql.GetFieldContext(ctx)
+	if fc == nil {
+		return _q, nil
+	}
+	if err := _q.collectField(ctx, false, graphql.GetOperationContext(ctx), fc.Field, nil, satisfies...); err != nil {
+		return nil, err
+	}
+	return _q, nil
+}
+
+func (_q *SharerApplicationQuery) collectField(ctx context.Context, oneNode bool, opCtx *graphql.OperationContext, collected graphql.CollectedField, path []string, satisfies ...string) error {
+	path = append([]string(nil), path...)
+	var (
+		unknownSeen    bool
+		fieldSeen      = make(map[string]struct{}, len(sharerapplication.Columns))
+		selectedFields = []string{sharerapplication.FieldID}
+	)
+	for _, field := range graphql.CollectFields(opCtx, collected.Selections, satisfies) {
+		switch field.Name {
+		case "createdAt":
+			if _, ok := fieldSeen[sharerapplication.FieldCreatedAt]; !ok {
+				selectedFields = append(selectedFields, sharerapplication.FieldCreatedAt)
+				fieldSeen[sharerapplication.FieldCreatedAt] = struct{}{}
+			}
+		case "updatedAt":
+			if _, ok := fieldSeen[sharerapplication.FieldUpdatedAt]; !ok {
+				selectedFields = append(selectedFields, sharerapplication.FieldUpdatedAt)
+				fieldSeen[sharerapplication.FieldUpdatedAt] = struct{}{}
+			}
+		case "userID":
+			if _, ok := fieldSeen[sharerapplication.FieldUserID]; !ok {
+				selectedFields = append(selectedFields, sharerapplication.FieldUserID)
+				fieldSeen[sharerapplication.FieldUserID] = struct{}{}
+			}
+		case "email":
+			if _, ok := fieldSeen[sharerapplication.FieldEmail]; !ok {
+				selectedFields = append(selectedFields, sharerapplication.FieldEmail)
+				fieldSeen[sharerapplication.FieldEmail] = struct{}{}
+			}
+		case "telegram":
+			if _, ok := fieldSeen[sharerapplication.FieldTelegram]; !ok {
+				selectedFields = append(selectedFields, sharerapplication.FieldTelegram)
+				fieldSeen[sharerapplication.FieldTelegram] = struct{}{}
+			}
+		case "wechat":
+			if _, ok := fieldSeen[sharerapplication.FieldWechat]; !ok {
+				selectedFields = append(selectedFields, sharerapplication.FieldWechat)
+				fieldSeen[sharerapplication.FieldWechat] = struct{}{}
+			}
+		case "phone":
+			if _, ok := fieldSeen[sharerapplication.FieldPhone]; !ok {
+				selectedFields = append(selectedFields, sharerapplication.FieldPhone)
+				fieldSeen[sharerapplication.FieldPhone] = struct{}{}
+			}
+		case "bio":
+			if _, ok := fieldSeen[sharerapplication.FieldBio]; !ok {
+				selectedFields = append(selectedFields, sharerapplication.FieldBio)
+				fieldSeen[sharerapplication.FieldBio] = struct{}{}
+			}
+		case "motivation":
+			if _, ok := fieldSeen[sharerapplication.FieldMotivation]; !ok {
+				selectedFields = append(selectedFields, sharerapplication.FieldMotivation)
+				fieldSeen[sharerapplication.FieldMotivation] = struct{}{}
+			}
+		case "status":
+			if _, ok := fieldSeen[sharerapplication.FieldStatus]; !ok {
+				selectedFields = append(selectedFields, sharerapplication.FieldStatus)
+				fieldSeen[sharerapplication.FieldStatus] = struct{}{}
+			}
+		case "id":
+		case "__typename":
+		default:
+			unknownSeen = true
+		}
+	}
+	if !unknownSeen {
+		_q.Select(selectedFields...)
+	}
+	return nil
+}
+
+type sharerapplicationPaginateArgs struct {
+	first, last   *int
+	after, before *Cursor
+	opts          []SharerApplicationPaginateOption
+}
+
+func newSharerApplicationPaginateArgs(rv map[string]any) *sharerapplicationPaginateArgs {
+	args := &sharerapplicationPaginateArgs{}
+	if rv == nil {
+		return args
+	}
+	if v := rv[firstField]; v != nil {
+		args.first = v.(*int)
+	}
+	if v := rv[lastField]; v != nil {
+		args.last = v.(*int)
+	}
+	if v := rv[afterField]; v != nil {
+		args.after = v.(*Cursor)
+	}
+	if v := rv[beforeField]; v != nil {
+		args.before = v.(*Cursor)
+	}
+	if v, ok := rv[orderByField]; ok {
+		switch v := v.(type) {
+		case map[string]any:
+			var (
+				err1, err2 error
+				order      = &SharerApplicationOrder{Field: &SharerApplicationOrderField{}, Direction: entgql.OrderDirectionAsc}
+			)
+			if d, ok := v[directionField]; ok {
+				err1 = order.Direction.UnmarshalGQL(d)
+			}
+			if f, ok := v[fieldField]; ok {
+				err2 = order.Field.UnmarshalGQL(f)
+			}
+			if err1 == nil && err2 == nil {
+				args.opts = append(args.opts, WithSharerApplicationOrder(order))
+			}
+		case *SharerApplicationOrder:
+			if v != nil {
+				args.opts = append(args.opts, WithSharerApplicationOrder(v))
+			}
+		}
+	}
+	if v, ok := rv[whereField].(*SharerApplicationWhereInput); ok {
+		args.opts = append(args.opts, WithSharerApplicationFilter(v.Filter))
+	}
+	return args
+}
+
+// CollectFields tells the query-builder to eagerly load connected nodes by resolver context.
+func (_q *SkillQuery) CollectFields(ctx context.Context, satisfies ...string) (*SkillQuery, error) {
+	fc := graphql.GetFieldContext(ctx)
+	if fc == nil {
+		return _q, nil
+	}
+	if err := _q.collectField(ctx, false, graphql.GetOperationContext(ctx), fc.Field, nil, satisfies...); err != nil {
+		return nil, err
+	}
+	return _q, nil
+}
+
+func (_q *SkillQuery) collectField(ctx context.Context, oneNode bool, opCtx *graphql.OperationContext, collected graphql.CollectedField, path []string, satisfies ...string) error {
+	path = append([]string(nil), path...)
+	var (
+		unknownSeen    bool
+		fieldSeen      = make(map[string]struct{}, len(skill.Columns))
+		selectedFields = []string{skill.FieldID}
+	)
+	for _, field := range graphql.CollectFields(opCtx, collected.Selections, satisfies) {
+		switch field.Name {
+		case "createdAt":
+			if _, ok := fieldSeen[skill.FieldCreatedAt]; !ok {
+				selectedFields = append(selectedFields, skill.FieldCreatedAt)
+				fieldSeen[skill.FieldCreatedAt] = struct{}{}
+			}
+		case "updatedAt":
+			if _, ok := fieldSeen[skill.FieldUpdatedAt]; !ok {
+				selectedFields = append(selectedFields, skill.FieldUpdatedAt)
+				fieldSeen[skill.FieldUpdatedAt] = struct{}{}
+			}
+		case "name":
+			if _, ok := fieldSeen[skill.FieldName]; !ok {
+				selectedFields = append(selectedFields, skill.FieldName)
+				fieldSeen[skill.FieldName] = struct{}{}
+			}
+		case "description":
+			if _, ok := fieldSeen[skill.FieldDescription]; !ok {
+				selectedFields = append(selectedFields, skill.FieldDescription)
+				fieldSeen[skill.FieldDescription] = struct{}{}
+			}
+		case "icon":
+			if _, ok := fieldSeen[skill.FieldIcon]; !ok {
+				selectedFields = append(selectedFields, skill.FieldIcon)
+				fieldSeen[skill.FieldIcon] = struct{}{}
+			}
+		case "systemPrompt":
+			if _, ok := fieldSeen[skill.FieldSystemPrompt]; !ok {
+				selectedFields = append(selectedFields, skill.FieldSystemPrompt)
+				fieldSeen[skill.FieldSystemPrompt] = struct{}{}
+			}
+		case "category":
+			if _, ok := fieldSeen[skill.FieldCategory]; !ok {
+				selectedFields = append(selectedFields, skill.FieldCategory)
+				fieldSeen[skill.FieldCategory] = struct{}{}
+			}
+		case "tags":
+			if _, ok := fieldSeen[skill.FieldTags]; !ok {
+				selectedFields = append(selectedFields, skill.FieldTags)
+				fieldSeen[skill.FieldTags] = struct{}{}
+			}
+		case "modelID":
+			if _, ok := fieldSeen[skill.FieldModelID]; !ok {
+				selectedFields = append(selectedFields, skill.FieldModelID)
+				fieldSeen[skill.FieldModelID] = struct{}{}
+			}
+		case "status":
+			if _, ok := fieldSeen[skill.FieldStatus]; !ok {
+				selectedFields = append(selectedFields, skill.FieldStatus)
+				fieldSeen[skill.FieldStatus] = struct{}{}
+			}
+		case "createdBy":
+			if _, ok := fieldSeen[skill.FieldCreatedBy]; !ok {
+				selectedFields = append(selectedFields, skill.FieldCreatedBy)
+				fieldSeen[skill.FieldCreatedBy] = struct{}{}
+			}
+		case "id":
+		case "__typename":
+		default:
+			unknownSeen = true
+		}
+	}
+	if !unknownSeen {
+		_q.Select(selectedFields...)
+	}
+	return nil
+}
+
+type skillPaginateArgs struct {
+	first, last   *int
+	after, before *Cursor
+	opts          []SkillPaginateOption
+}
+
+func newSkillPaginateArgs(rv map[string]any) *skillPaginateArgs {
+	args := &skillPaginateArgs{}
+	if rv == nil {
+		return args
+	}
+	if v := rv[firstField]; v != nil {
+		args.first = v.(*int)
+	}
+	if v := rv[lastField]; v != nil {
+		args.last = v.(*int)
+	}
+	if v := rv[afterField]; v != nil {
+		args.after = v.(*Cursor)
+	}
+	if v := rv[beforeField]; v != nil {
+		args.before = v.(*Cursor)
+	}
+	if v, ok := rv[orderByField]; ok {
+		switch v := v.(type) {
+		case map[string]any:
+			var (
+				err1, err2 error
+				order      = &SkillOrder{Field: &SkillOrderField{}, Direction: entgql.OrderDirectionAsc}
+			)
+			if d, ok := v[directionField]; ok {
+				err1 = order.Direction.UnmarshalGQL(d)
+			}
+			if f, ok := v[fieldField]; ok {
+				err2 = order.Field.UnmarshalGQL(f)
+			}
+			if err1 == nil && err2 == nil {
+				args.opts = append(args.opts, WithSkillOrder(order))
+			}
+		case *SkillOrder:
+			if v != nil {
+				args.opts = append(args.opts, WithSkillOrder(v))
+			}
+		}
+	}
+	if v, ok := rv[whereField].(*SkillWhereInput); ok {
+		args.opts = append(args.opts, WithSkillFilter(v.Filter))
+	}
+	return args
+}
+
+// CollectFields tells the query-builder to eagerly load connected nodes by resolver context.
 func (_q *SystemQuery) CollectFields(ctx context.Context, satisfies ...string) (*SystemQuery, error) {
 	fc := graphql.GetFieldContext(ctx)
 	if fc == nil {
@@ -4621,6 +5128,130 @@ func newThreadPaginateArgs(rv map[string]any) *threadPaginateArgs {
 	}
 	if v, ok := rv[whereField].(*ThreadWhereInput); ok {
 		args.opts = append(args.opts, WithThreadFilter(v.Filter))
+	}
+	return args
+}
+
+// CollectFields tells the query-builder to eagerly load connected nodes by resolver context.
+func (_q *TokenTransactionQuery) CollectFields(ctx context.Context, satisfies ...string) (*TokenTransactionQuery, error) {
+	fc := graphql.GetFieldContext(ctx)
+	if fc == nil {
+		return _q, nil
+	}
+	if err := _q.collectField(ctx, false, graphql.GetOperationContext(ctx), fc.Field, nil, satisfies...); err != nil {
+		return nil, err
+	}
+	return _q, nil
+}
+
+func (_q *TokenTransactionQuery) collectField(ctx context.Context, oneNode bool, opCtx *graphql.OperationContext, collected graphql.CollectedField, path []string, satisfies ...string) error {
+	path = append([]string(nil), path...)
+	var (
+		unknownSeen    bool
+		fieldSeen      = make(map[string]struct{}, len(tokentransaction.Columns))
+		selectedFields = []string{tokentransaction.FieldID}
+	)
+	for _, field := range graphql.CollectFields(opCtx, collected.Selections, satisfies) {
+		switch field.Name {
+		case "createdAt":
+			if _, ok := fieldSeen[tokentransaction.FieldCreatedAt]; !ok {
+				selectedFields = append(selectedFields, tokentransaction.FieldCreatedAt)
+				fieldSeen[tokentransaction.FieldCreatedAt] = struct{}{}
+			}
+		case "updatedAt":
+			if _, ok := fieldSeen[tokentransaction.FieldUpdatedAt]; !ok {
+				selectedFields = append(selectedFields, tokentransaction.FieldUpdatedAt)
+				fieldSeen[tokentransaction.FieldUpdatedAt] = struct{}{}
+			}
+		case "userID":
+			if _, ok := fieldSeen[tokentransaction.FieldUserID]; !ok {
+				selectedFields = append(selectedFields, tokentransaction.FieldUserID)
+				fieldSeen[tokentransaction.FieldUserID] = struct{}{}
+			}
+		case "amount":
+			if _, ok := fieldSeen[tokentransaction.FieldAmount]; !ok {
+				selectedFields = append(selectedFields, tokentransaction.FieldAmount)
+				fieldSeen[tokentransaction.FieldAmount] = struct{}{}
+			}
+		case "balanceSnapshot":
+			if _, ok := fieldSeen[tokentransaction.FieldBalanceSnapshot]; !ok {
+				selectedFields = append(selectedFields, tokentransaction.FieldBalanceSnapshot)
+				fieldSeen[tokentransaction.FieldBalanceSnapshot] = struct{}{}
+			}
+		case "type":
+			if _, ok := fieldSeen[tokentransaction.FieldType]; !ok {
+				selectedFields = append(selectedFields, tokentransaction.FieldType)
+				fieldSeen[tokentransaction.FieldType] = struct{}{}
+			}
+		case "refType":
+			if _, ok := fieldSeen[tokentransaction.FieldRefType]; !ok {
+				selectedFields = append(selectedFields, tokentransaction.FieldRefType)
+				fieldSeen[tokentransaction.FieldRefType] = struct{}{}
+			}
+		case "refID":
+			if _, ok := fieldSeen[tokentransaction.FieldRefID]; !ok {
+				selectedFields = append(selectedFields, tokentransaction.FieldRefID)
+				fieldSeen[tokentransaction.FieldRefID] = struct{}{}
+			}
+		case "id":
+		case "__typename":
+		default:
+			unknownSeen = true
+		}
+	}
+	if !unknownSeen {
+		_q.Select(selectedFields...)
+	}
+	return nil
+}
+
+type tokentransactionPaginateArgs struct {
+	first, last   *int
+	after, before *Cursor
+	opts          []TokenTransactionPaginateOption
+}
+
+func newTokenTransactionPaginateArgs(rv map[string]any) *tokentransactionPaginateArgs {
+	args := &tokentransactionPaginateArgs{}
+	if rv == nil {
+		return args
+	}
+	if v := rv[firstField]; v != nil {
+		args.first = v.(*int)
+	}
+	if v := rv[lastField]; v != nil {
+		args.last = v.(*int)
+	}
+	if v := rv[afterField]; v != nil {
+		args.after = v.(*Cursor)
+	}
+	if v := rv[beforeField]; v != nil {
+		args.before = v.(*Cursor)
+	}
+	if v, ok := rv[orderByField]; ok {
+		switch v := v.(type) {
+		case map[string]any:
+			var (
+				err1, err2 error
+				order      = &TokenTransactionOrder{Field: &TokenTransactionOrderField{}, Direction: entgql.OrderDirectionAsc}
+			)
+			if d, ok := v[directionField]; ok {
+				err1 = order.Direction.UnmarshalGQL(d)
+			}
+			if f, ok := v[fieldField]; ok {
+				err2 = order.Field.UnmarshalGQL(f)
+			}
+			if err1 == nil && err2 == nil {
+				args.opts = append(args.opts, WithTokenTransactionOrder(order))
+			}
+		case *TokenTransactionOrder:
+			if v != nil {
+				args.opts = append(args.opts, WithTokenTransactionOrder(v))
+			}
+		}
+	}
+	if v, ok := rv[whereField].(*TokenTransactionWhereInput); ok {
+		args.opts = append(args.opts, WithTokenTransactionFilter(v.Filter))
 	}
 	return args
 }
@@ -5789,6 +6420,21 @@ func (_q *UserQuery) collectField(ctx context.Context, oneNode bool, opCtx *grap
 				selectedFields = append(selectedFields, user.FieldLastName)
 				fieldSeen[user.FieldLastName] = struct{}{}
 			}
+		case "nickname":
+			if _, ok := fieldSeen[user.FieldNickname]; !ok {
+				selectedFields = append(selectedFields, user.FieldNickname)
+				fieldSeen[user.FieldNickname] = struct{}{}
+			}
+		case "tokenBalance":
+			if _, ok := fieldSeen[user.FieldTokenBalance]; !ok {
+				selectedFields = append(selectedFields, user.FieldTokenBalance)
+				fieldSeen[user.FieldTokenBalance] = struct{}{}
+			}
+		case "phone":
+			if _, ok := fieldSeen[user.FieldPhone]; !ok {
+				selectedFields = append(selectedFields, user.FieldPhone)
+				fieldSeen[user.FieldPhone] = struct{}{}
+			}
 		case "avatar":
 			if _, ok := fieldSeen[user.FieldAvatar]; !ok {
 				selectedFields = append(selectedFields, user.FieldAvatar)
@@ -6141,6 +6787,115 @@ func newUserRolePaginateArgs(rv map[string]any) *userrolePaginateArgs {
 	}
 	if v, ok := rv[whereField].(*UserRoleWhereInput); ok {
 		args.opts = append(args.opts, WithUserRoleFilter(v.Filter))
+	}
+	return args
+}
+
+// CollectFields tells the query-builder to eagerly load connected nodes by resolver context.
+func (_q *UserSkillQuery) CollectFields(ctx context.Context, satisfies ...string) (*UserSkillQuery, error) {
+	fc := graphql.GetFieldContext(ctx)
+	if fc == nil {
+		return _q, nil
+	}
+	if err := _q.collectField(ctx, false, graphql.GetOperationContext(ctx), fc.Field, nil, satisfies...); err != nil {
+		return nil, err
+	}
+	return _q, nil
+}
+
+func (_q *UserSkillQuery) collectField(ctx context.Context, oneNode bool, opCtx *graphql.OperationContext, collected graphql.CollectedField, path []string, satisfies ...string) error {
+	path = append([]string(nil), path...)
+	var (
+		unknownSeen    bool
+		fieldSeen      = make(map[string]struct{}, len(userskill.Columns))
+		selectedFields = []string{userskill.FieldID}
+	)
+	for _, field := range graphql.CollectFields(opCtx, collected.Selections, satisfies) {
+		switch field.Name {
+		case "createdAt":
+			if _, ok := fieldSeen[userskill.FieldCreatedAt]; !ok {
+				selectedFields = append(selectedFields, userskill.FieldCreatedAt)
+				fieldSeen[userskill.FieldCreatedAt] = struct{}{}
+			}
+		case "updatedAt":
+			if _, ok := fieldSeen[userskill.FieldUpdatedAt]; !ok {
+				selectedFields = append(selectedFields, userskill.FieldUpdatedAt)
+				fieldSeen[userskill.FieldUpdatedAt] = struct{}{}
+			}
+		case "userID":
+			if _, ok := fieldSeen[userskill.FieldUserID]; !ok {
+				selectedFields = append(selectedFields, userskill.FieldUserID)
+				fieldSeen[userskill.FieldUserID] = struct{}{}
+			}
+		case "skillID":
+			if _, ok := fieldSeen[userskill.FieldSkillID]; !ok {
+				selectedFields = append(selectedFields, userskill.FieldSkillID)
+				fieldSeen[userskill.FieldSkillID] = struct{}{}
+			}
+		case "enabled":
+			if _, ok := fieldSeen[userskill.FieldEnabled]; !ok {
+				selectedFields = append(selectedFields, userskill.FieldEnabled)
+				fieldSeen[userskill.FieldEnabled] = struct{}{}
+			}
+		case "id":
+		case "__typename":
+		default:
+			unknownSeen = true
+		}
+	}
+	if !unknownSeen {
+		_q.Select(selectedFields...)
+	}
+	return nil
+}
+
+type userskillPaginateArgs struct {
+	first, last   *int
+	after, before *Cursor
+	opts          []UserSkillPaginateOption
+}
+
+func newUserSkillPaginateArgs(rv map[string]any) *userskillPaginateArgs {
+	args := &userskillPaginateArgs{}
+	if rv == nil {
+		return args
+	}
+	if v := rv[firstField]; v != nil {
+		args.first = v.(*int)
+	}
+	if v := rv[lastField]; v != nil {
+		args.last = v.(*int)
+	}
+	if v := rv[afterField]; v != nil {
+		args.after = v.(*Cursor)
+	}
+	if v := rv[beforeField]; v != nil {
+		args.before = v.(*Cursor)
+	}
+	if v, ok := rv[orderByField]; ok {
+		switch v := v.(type) {
+		case map[string]any:
+			var (
+				err1, err2 error
+				order      = &UserSkillOrder{Field: &UserSkillOrderField{}, Direction: entgql.OrderDirectionAsc}
+			)
+			if d, ok := v[directionField]; ok {
+				err1 = order.Direction.UnmarshalGQL(d)
+			}
+			if f, ok := v[fieldField]; ok {
+				err2 = order.Field.UnmarshalGQL(f)
+			}
+			if err1 == nil && err2 == nil {
+				args.opts = append(args.opts, WithUserSkillOrder(order))
+			}
+		case *UserSkillOrder:
+			if v != nil {
+				args.opts = append(args.opts, WithUserSkillOrder(v))
+			}
+		}
+	}
+	if v, ok := rv[whereField].(*UserSkillWhereInput); ok {
+		args.opts = append(args.opts, WithUserSkillFilter(v.Filter))
 	}
 	return args
 }

@@ -31,7 +31,8 @@ func userOwnedQueryFilter(ctx context.Context, q privacy.Filter) error {
 		q.WhereUserID(entql.IntEQ(user.ID))
 		return privacy.Allowf("User %d can query their own data", user.ID)
 	default:
-		return privacy.Skipf("User %d can only query their own data", user.ID)
+		q.Where(entql.FieldEQ("id", user.ID))
+		return privacy.Allowf("User %d can query their own record", user.ID)
 	}
 }
 

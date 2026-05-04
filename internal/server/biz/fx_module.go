@@ -32,6 +32,17 @@ var Module = fx.Module("biz",
 	fx.Provide(NewQuotaService),
 	fx.Provide(NewProviderQuotaService),
 	fx.Provide(NewOIDCService),
+	fx.Provide(NewPlatformAuthService),
+	fx.Provide(NewSkillService),
+	fx.Provide(NewConversationService),
+	fx.Provide(NewTokenService),
+fx.Invoke(func(lc fx.Lifecycle, svc *SkillService) {
+	lc.Append(fx.Hook{
+		OnStart: func(ctx context.Context) error {
+			return svc.SeedDefaultSkills(ctx)
+		},
+	})
+}),
 	fx.Invoke(func(lc fx.Lifecycle, svc *APIKeyService) {
 		lc.Append(fx.Hook{
 			OnStop: func(ctx context.Context) error {

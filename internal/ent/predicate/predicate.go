@@ -24,8 +24,14 @@ type ChannelOverrideTemplate func(*sql.Selector)
 // ChannelProbe is the predicate function for channelprobe builders.
 type ChannelProbe func(*sql.Selector)
 
+// Conversation is the predicate function for conversation builders.
+type Conversation func(*sql.Selector)
+
 // DataStorage is the predicate function for datastorage builders.
 type DataStorage func(*sql.Selector)
+
+// Message is the predicate function for message builders.
+type Message func(*sql.Selector)
 
 // Model is the predicate function for model builders.
 type Model func(*sql.Selector)
@@ -54,11 +60,20 @@ type RequestExecution func(*sql.Selector)
 // Role is the predicate function for role builders.
 type Role func(*sql.Selector)
 
+// SharerApplication is the predicate function for sharerapplication builders.
+type SharerApplication func(*sql.Selector)
+
+// Skill is the predicate function for skill builders.
+type Skill func(*sql.Selector)
+
 // System is the predicate function for system builders.
 type System func(*sql.Selector)
 
 // Thread is the predicate function for thread builders.
 type Thread func(*sql.Selector)
+
+// TokenTransaction is the predicate function for tokentransaction builders.
+type TokenTransaction func(*sql.Selector)
 
 // Trace is the predicate function for trace builders.
 type Trace func(*sql.Selector)
@@ -74,3 +89,6 @@ type UserProject func(*sql.Selector)
 
 // UserRole is the predicate function for userrole builders.
 type UserRole func(*sql.Selector)
+
+// UserSkill is the predicate function for userskill builders.
+type UserSkill func(*sql.Selector)

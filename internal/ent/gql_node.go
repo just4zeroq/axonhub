@@ -20,7 +20,9 @@ import (
 	"github.com/looplj/axonhub/internal/ent/channelmodelpriceversion"
 	"github.com/looplj/axonhub/internal/ent/channeloverridetemplate"
 	"github.com/looplj/axonhub/internal/ent/channelprobe"
+	"github.com/looplj/axonhub/internal/ent/conversation"
 	"github.com/looplj/axonhub/internal/ent/datastorage"
+	"github.com/looplj/axonhub/internal/ent/message"
 	"github.com/looplj/axonhub/internal/ent/model"
 	"github.com/looplj/axonhub/internal/ent/oidcidentity"
 	"github.com/looplj/axonhub/internal/ent/project"
@@ -30,13 +32,17 @@ import (
 	"github.com/looplj/axonhub/internal/ent/request"
 	"github.com/looplj/axonhub/internal/ent/requestexecution"
 	"github.com/looplj/axonhub/internal/ent/role"
+	"github.com/looplj/axonhub/internal/ent/sharerapplication"
+	"github.com/looplj/axonhub/internal/ent/skill"
 	"github.com/looplj/axonhub/internal/ent/system"
 	"github.com/looplj/axonhub/internal/ent/thread"
+	"github.com/looplj/axonhub/internal/ent/tokentransaction"
 	"github.com/looplj/axonhub/internal/ent/trace"
 	"github.com/looplj/axonhub/internal/ent/usagelog"
 	"github.com/looplj/axonhub/internal/ent/user"
 	"github.com/looplj/axonhub/internal/ent/userproject"
 	"github.com/looplj/axonhub/internal/ent/userrole"
+	"github.com/looplj/axonhub/internal/ent/userskill"
 	"golang.org/x/sync/semaphore"
 )
 
@@ -76,10 +82,20 @@ var channelprobeImplementors = []string{"ChannelProbe", "Node"}
 // IsNode implements the Node interface check for GQLGen.
 func (*ChannelProbe) IsNode() {}
 
+var conversationImplementors = []string{"Conversation", "Node"}
+
+// IsNode implements the Node interface check for GQLGen.
+func (*Conversation) IsNode() {}
+
 var datastorageImplementors = []string{"DataStorage", "Node"}
 
 // IsNode implements the Node interface check for GQLGen.
 func (*DataStorage) IsNode() {}
+
+var messageImplementors = []string{"Message", "Node"}
+
+// IsNode implements the Node interface check for GQLGen.
+func (*Message) IsNode() {}
 
 var modelImplementors = []string{"Model", "Node"}
 
@@ -126,6 +142,16 @@ var roleImplementors = []string{"Role", "Node"}
 // IsNode implements the Node interface check for GQLGen.
 func (*Role) IsNode() {}
 
+var sharerapplicationImplementors = []string{"SharerApplication", "Node"}
+
+// IsNode implements the Node interface check for GQLGen.
+func (*SharerApplication) IsNode() {}
+
+var skillImplementors = []string{"Skill", "Node"}
+
+// IsNode implements the Node interface check for GQLGen.
+func (*Skill) IsNode() {}
+
 var systemImplementors = []string{"System", "Node"}
 
 // IsNode implements the Node interface check for GQLGen.
@@ -135,6 +161,11 @@ var threadImplementors = []string{"Thread", "Node"}
 
 // IsNode implements the Node interface check for GQLGen.
 func (*Thread) IsNode() {}
+
+var tokentransactionImplementors = []string{"TokenTransaction", "Node"}
+
+// IsNode implements the Node interface check for GQLGen.
+func (*TokenTransaction) IsNode() {}
 
 var traceImplementors = []string{"Trace", "Node"}
 
@@ -160,6 +191,11 @@ var userroleImplementors = []string{"UserRole", "Node"}
 
 // IsNode implements the Node interface check for GQLGen.
 func (*UserRole) IsNode() {}
+
+var userskillImplementors = []string{"UserSkill", "Node"}
+
+// IsNode implements the Node interface check for GQLGen.
+func (*UserSkill) IsNode() {}
 
 var errNodeInvalidID = &NotFoundError{"node"}
 
@@ -273,11 +309,29 @@ func (c *Client) noder(ctx context.Context, table string, id int) (Noder, error)
 			}
 		}
 		return query.Only(ctx)
+	case conversation.Table:
+		query := c.Conversation.Query().
+			Where(conversation.ID(id))
+		if fc := graphql.GetFieldContext(ctx); fc != nil {
+			if err := query.collectField(ctx, true, graphql.GetOperationContext(ctx), fc.Field, nil, conversationImplementors...); err != nil {
+				return nil, err
+			}
+		}
+		return query.Only(ctx)
 	case datastorage.Table:
 		query := c.DataStorage.Query().
 			Where(datastorage.ID(id))
 		if fc := graphql.GetFieldContext(ctx); fc != nil {
 			if err := query.collectField(ctx, true, graphql.GetOperationContext(ctx), fc.Field, nil, datastorageImplementors...); err != nil {
+				return nil, err
+			}
+		}
+		return query.Only(ctx)
+	case message.Table:
+		query := c.Message.Query().
+			Where(message.ID(id))
+		if fc := graphql.GetFieldContext(ctx); fc != nil {
+			if err := query.collectField(ctx, true, graphql.GetOperationContext(ctx), fc.Field, nil, messageImplementors...); err != nil {
 				return nil, err
 			}
 		}
@@ -363,6 +417,24 @@ func (c *Client) noder(ctx context.Context, table string, id int) (Noder, error)
 			}
 		}
 		return query.Only(ctx)
+	case sharerapplication.Table:
+		query := c.SharerApplication.Query().
+			Where(sharerapplication.ID(id))
+		if fc := graphql.GetFieldContext(ctx); fc != nil {
+			if err := query.collectField(ctx, true, graphql.GetOperationContext(ctx), fc.Field, nil, sharerapplicationImplementors...); err != nil {
+				return nil, err
+			}
+		}
+		return query.Only(ctx)
+	case skill.Table:
+		query := c.Skill.Query().
+			Where(skill.ID(id))
+		if fc := graphql.GetFieldContext(ctx); fc != nil {
+			if err := query.collectField(ctx, true, graphql.GetOperationContext(ctx), fc.Field, nil, skillImplementors...); err != nil {
+				return nil, err
+			}
+		}
+		return query.Only(ctx)
 	case system.Table:
 		query := c.System.Query().
 			Where(system.ID(id))
@@ -377,6 +449,15 @@ func (c *Client) noder(ctx context.Context, table string, id int) (Noder, error)
 			Where(thread.ID(id))
 		if fc := graphql.GetFieldContext(ctx); fc != nil {
 			if err := query.collectField(ctx, true, graphql.GetOperationContext(ctx), fc.Field, nil, threadImplementors...); err != nil {
+				return nil, err
+			}
+		}
+		return query.Only(ctx)
+	case tokentransaction.Table:
+		query := c.TokenTransaction.Query().
+			Where(tokentransaction.ID(id))
+		if fc := graphql.GetFieldContext(ctx); fc != nil {
+			if err := query.collectField(ctx, true, graphql.GetOperationContext(ctx), fc.Field, nil, tokentransactionImplementors...); err != nil {
 				return nil, err
 			}
 		}
@@ -422,6 +503,15 @@ func (c *Client) noder(ctx context.Context, table string, id int) (Noder, error)
 			Where(userrole.ID(id))
 		if fc := graphql.GetFieldContext(ctx); fc != nil {
 			if err := query.collectField(ctx, true, graphql.GetOperationContext(ctx), fc.Field, nil, userroleImplementors...); err != nil {
+				return nil, err
+			}
+		}
+		return query.Only(ctx)
+	case userskill.Table:
+		query := c.UserSkill.Query().
+			Where(userskill.ID(id))
+		if fc := graphql.GetFieldContext(ctx); fc != nil {
+			if err := query.collectField(ctx, true, graphql.GetOperationContext(ctx), fc.Field, nil, userskillImplementors...); err != nil {
 				return nil, err
 			}
 		}
@@ -595,10 +685,42 @@ func (c *Client) noders(ctx context.Context, table string, ids []int) ([]Noder, 
 				*noder = node
 			}
 		}
+	case conversation.Table:
+		query := c.Conversation.Query().
+			Where(conversation.IDIn(ids...))
+		query, err := query.CollectFields(ctx, conversationImplementors...)
+		if err != nil {
+			return nil, err
+		}
+		nodes, err := query.All(ctx)
+		if err != nil {
+			return nil, err
+		}
+		for _, node := range nodes {
+			for _, noder := range idmap[node.ID] {
+				*noder = node
+			}
+		}
 	case datastorage.Table:
 		query := c.DataStorage.Query().
 			Where(datastorage.IDIn(ids...))
 		query, err := query.CollectFields(ctx, datastorageImplementors...)
+		if err != nil {
+			return nil, err
+		}
+		nodes, err := query.All(ctx)
+		if err != nil {
+			return nil, err
+		}
+		for _, node := range nodes {
+			for _, noder := range idmap[node.ID] {
+				*noder = node
+			}
+		}
+	case message.Table:
+		query := c.Message.Query().
+			Where(message.IDIn(ids...))
+		query, err := query.CollectFields(ctx, messageImplementors...)
 		if err != nil {
 			return nil, err
 		}
@@ -755,6 +877,38 @@ func (c *Client) noders(ctx context.Context, table string, ids []int) ([]Noder, 
 				*noder = node
 			}
 		}
+	case sharerapplication.Table:
+		query := c.SharerApplication.Query().
+			Where(sharerapplication.IDIn(ids...))
+		query, err := query.CollectFields(ctx, sharerapplicationImplementors...)
+		if err != nil {
+			return nil, err
+		}
+		nodes, err := query.All(ctx)
+		if err != nil {
+			return nil, err
+		}
+		for _, node := range nodes {
+			for _, noder := range idmap[node.ID] {
+				*noder = node
+			}
+		}
+	case skill.Table:
+		query := c.Skill.Query().
+			Where(skill.IDIn(ids...))
+		query, err := query.CollectFields(ctx, skillImplementors...)
+		if err != nil {
+			return nil, err
+		}
+		nodes, err := query.All(ctx)
+		if err != nil {
+			return nil, err
+		}
+		for _, node := range nodes {
+			for _, noder := range idmap[node.ID] {
+				*noder = node
+			}
+		}
 	case system.Table:
 		query := c.System.Query().
 			Where(system.IDIn(ids...))
@@ -775,6 +929,22 @@ func (c *Client) noders(ctx context.Context, table string, ids []int) ([]Noder, 
 		query := c.Thread.Query().
 			Where(thread.IDIn(ids...))
 		query, err := query.CollectFields(ctx, threadImplementors...)
+		if err != nil {
+			return nil, err
+		}
+		nodes, err := query.All(ctx)
+		if err != nil {
+			return nil, err
+		}
+		for _, node := range nodes {
+			for _, noder := range idmap[node.ID] {
+				*noder = node
+			}
+		}
+	case tokentransaction.Table:
+		query := c.TokenTransaction.Query().
+			Where(tokentransaction.IDIn(ids...))
+		query, err := query.CollectFields(ctx, tokentransactionImplementors...)
 		if err != nil {
 			return nil, err
 		}
@@ -855,6 +1025,22 @@ func (c *Client) noders(ctx context.Context, table string, ids []int) ([]Noder, 
 		query := c.UserRole.Query().
 			Where(userrole.IDIn(ids...))
 		query, err := query.CollectFields(ctx, userroleImplementors...)
+		if err != nil {
+			return nil, err
+		}
+		nodes, err := query.All(ctx)
+		if err != nil {
+			return nil, err
+		}
+		for _, node := range nodes {
+			for _, noder := range idmap[node.ID] {
+				*noder = node
+			}
+		}
+	case userskill.Table:
+		query := c.UserSkill.Query().
+			Where(userskill.IDIn(ids...))
+		query, err := query.CollectFields(ctx, userskillImplementors...)
 		if err != nil {
 			return nil, err
 		}

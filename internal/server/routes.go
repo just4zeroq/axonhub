@@ -8,6 +8,7 @@ import (
 	"github.com/looplj/axonhub/internal/ent"
 	"github.com/looplj/axonhub/internal/ent/request"
 	"github.com/looplj/axonhub/internal/server/api"
+	"github.com/looplj/axonhub/internal/server/api/user"
 	"github.com/looplj/axonhub/internal/server/biz"
 	"github.com/looplj/axonhub/internal/server/gql"
 	"github.com/looplj/axonhub/internal/server/gql/openapi"
@@ -36,6 +37,14 @@ type Handlers struct {
 	RequestContent *api.RequestContentHandlers
 	OIDC           *api.OIDCHandlers
 	RequestPreview *api.RequestPreviewHandlers
+
+	UserAuth          *user.AuthHandler
+	UserProfile       *user.ProfileHandler
+	UserAPIKeys       *user.APIKeyHandler
+	UserSkills        *user.SkillsHandler
+	UserConversations *user.ConversationsHandler
+	UserModels        *user.ModelsHandler
+	UserSharer        *user.SharerHandler
 }
 
 type Services struct {
@@ -44,6 +53,8 @@ type Services struct {
 	TraceService  *biz.TraceService
 	ThreadService *biz.ThreadService
 	AuthService   *biz.AuthService
+
+	PlatformAuth *biz.PlatformAuthService
 }
 
 func SetupRoutes(server *Server, handlers Handlers, client *ent.Client, services Services) {
@@ -85,6 +96,44 @@ func SetupRoutes(server *Server, handlers Handlers, client *ent.Client, services
 		unSecureAdminGroup.POST("/system/initialize", handlers.System.InitializeSystem)
 		// User Login - DO NOT AUTH
 		unSecureAdminGroup.POST("/auth/signin", handlers.Auth.SignIn)
+	}
+
+	// User API route group (Phase 1 - platform users)
+	userGroup := server.Group("/api/v1", middleware.WithTimeout(server.Config.RequestTimeout))
+	{
+		userGroup.POST("/auth/register", handlers.UserAuth.Register)
+		userGroup.POST("/auth/login", handlers.UserAuth.Login)
+
+		// Public models listing (no auth needed)
+		userGroup.GET("/models", handlers.UserModels.List)
+		userGroup.GET("/models/developers", handlers.UserModels.Developers)
+
+			// Sharer application (no auth needed)
+			userGroup.POST("/sharer/apply", handlers.UserSharer.Apply)
+
+		userAuthed := userGroup.Group("", middleware.WithUserJWTAuth(services.PlatformAuth))
+		{
+			userAuthed.GET("/auth/me", handlers.UserAuth.Me)
+			userAuthed.GET("/user/profile", handlers.UserProfile.GetProfile)
+			userAuthed.GET("/user/tokens", handlers.UserProfile.GetTokens)
+			userAuthed.POST("/user/recharge", handlers.UserProfile.Recharge)
+
+			userAuthed.GET("/user/api-keys", handlers.UserAPIKeys.List)
+			userAuthed.POST("/user/api-keys", handlers.UserAPIKeys.Create)
+			userAuthed.PATCH("/user/api-keys/:id/status", handlers.UserAPIKeys.UpdateStatus)
+				userAuthed.DELETE("/user/api-keys/:id", handlers.UserAPIKeys.Revoke)
+
+			// Skills routes: static paths before param paths
+			userAuthed.GET("/skills/categories", handlers.UserSkills.Categories)
+			userAuthed.GET("/skills/tags", handlers.UserSkills.Tags)
+			userAuthed.GET("/skills", handlers.UserSkills.List)
+			userAuthed.GET("/skills/:id", handlers.UserSkills.Get)
+			userAuthed.POST("/skills/:id/chat", handlers.UserSkills.Chat)
+
+			userAuthed.GET("/conversations", handlers.UserConversations.List)
+			userAuthed.GET("/conversations/:id", handlers.UserConversations.Get)
+			userAuthed.DELETE("/conversations/:id", handlers.UserConversations.Delete)
+		}
 	}
 
 	oauthGroup := server.Group("/oauth", middleware.WithTimeout(server.Config.RequestTimeout))

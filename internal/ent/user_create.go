@@ -139,6 +139,48 @@ func (_c *UserCreate) SetNillableLastName(v *string) *UserCreate {
 	return _c
 }
 
+// SetNickname sets the "nickname" field.
+func (_c *UserCreate) SetNickname(v string) *UserCreate {
+	_c.mutation.SetNickname(v)
+	return _c
+}
+
+// SetNillableNickname sets the "nickname" field if the given value is not nil.
+func (_c *UserCreate) SetNillableNickname(v *string) *UserCreate {
+	if v != nil {
+		_c.SetNickname(*v)
+	}
+	return _c
+}
+
+// SetTokenBalance sets the "token_balance" field.
+func (_c *UserCreate) SetTokenBalance(v int64) *UserCreate {
+	_c.mutation.SetTokenBalance(v)
+	return _c
+}
+
+// SetNillableTokenBalance sets the "token_balance" field if the given value is not nil.
+func (_c *UserCreate) SetNillableTokenBalance(v *int64) *UserCreate {
+	if v != nil {
+		_c.SetTokenBalance(*v)
+	}
+	return _c
+}
+
+// SetPhone sets the "phone" field.
+func (_c *UserCreate) SetPhone(v string) *UserCreate {
+	_c.mutation.SetPhone(v)
+	return _c
+}
+
+// SetNillablePhone sets the "phone" field if the given value is not nil.
+func (_c *UserCreate) SetNillablePhone(v *string) *UserCreate {
+	if v != nil {
+		_c.SetPhone(*v)
+	}
+	return _c
+}
+
 // SetAvatar sets the "avatar" field.
 func (_c *UserCreate) SetAvatar(v string) *UserCreate {
 	_c.mutation.SetAvatar(v)
@@ -349,6 +391,18 @@ func (_c *UserCreate) defaults() error {
 		v := user.DefaultLastName
 		_c.mutation.SetLastName(v)
 	}
+	if _, ok := _c.mutation.Nickname(); !ok {
+		v := user.DefaultNickname
+		_c.mutation.SetNickname(v)
+	}
+	if _, ok := _c.mutation.TokenBalance(); !ok {
+		v := user.DefaultTokenBalance
+		_c.mutation.SetTokenBalance(v)
+	}
+	if _, ok := _c.mutation.Phone(); !ok {
+		v := user.DefaultPhone
+		_c.mutation.SetPhone(v)
+	}
 	if _, ok := _c.mutation.IsOwner(); !ok {
 		v := user.DefaultIsOwner
 		_c.mutation.SetIsOwner(v)
@@ -387,6 +441,15 @@ func (_c *UserCreate) check() error {
 	}
 	if _, ok := _c.mutation.LastName(); !ok {
 		return &ValidationError{Name: "last_name", err: errors.New(`ent: missing required field "User.last_name"`)}
+	}
+	if _, ok := _c.mutation.Nickname(); !ok {
+		return &ValidationError{Name: "nickname", err: errors.New(`ent: missing required field "User.nickname"`)}
+	}
+	if _, ok := _c.mutation.TokenBalance(); !ok {
+		return &ValidationError{Name: "token_balance", err: errors.New(`ent: missing required field "User.token_balance"`)}
+	}
+	if _, ok := _c.mutation.Phone(); !ok {
+		return &ValidationError{Name: "phone", err: errors.New(`ent: missing required field "User.phone"`)}
 	}
 	if _, ok := _c.mutation.IsOwner(); !ok {
 		return &ValidationError{Name: "is_owner", err: errors.New(`ent: missing required field "User.is_owner"`)}
@@ -453,6 +516,18 @@ func (_c *UserCreate) createSpec() (*User, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.LastName(); ok {
 		_spec.SetField(user.FieldLastName, field.TypeString, value)
 		_node.LastName = value
+	}
+	if value, ok := _c.mutation.Nickname(); ok {
+		_spec.SetField(user.FieldNickname, field.TypeString, value)
+		_node.Nickname = value
+	}
+	if value, ok := _c.mutation.TokenBalance(); ok {
+		_spec.SetField(user.FieldTokenBalance, field.TypeInt64, value)
+		_node.TokenBalance = value
+	}
+	if value, ok := _c.mutation.Phone(); ok {
+		_spec.SetField(user.FieldPhone, field.TypeString, value)
+		_node.Phone = value
 	}
 	if value, ok := _c.mutation.Avatar(); ok {
 		_spec.SetField(user.FieldAvatar, field.TypeString, value)
@@ -740,6 +815,48 @@ func (u *UserUpsert) UpdateLastName() *UserUpsert {
 	return u
 }
 
+// SetNickname sets the "nickname" field.
+func (u *UserUpsert) SetNickname(v string) *UserUpsert {
+	u.Set(user.FieldNickname, v)
+	return u
+}
+
+// UpdateNickname sets the "nickname" field to the value that was provided on create.
+func (u *UserUpsert) UpdateNickname() *UserUpsert {
+	u.SetExcluded(user.FieldNickname)
+	return u
+}
+
+// SetTokenBalance sets the "token_balance" field.
+func (u *UserUpsert) SetTokenBalance(v int64) *UserUpsert {
+	u.Set(user.FieldTokenBalance, v)
+	return u
+}
+
+// UpdateTokenBalance sets the "token_balance" field to the value that was provided on create.
+func (u *UserUpsert) UpdateTokenBalance() *UserUpsert {
+	u.SetExcluded(user.FieldTokenBalance)
+	return u
+}
+
+// AddTokenBalance adds v to the "token_balance" field.
+func (u *UserUpsert) AddTokenBalance(v int64) *UserUpsert {
+	u.Add(user.FieldTokenBalance, v)
+	return u
+}
+
+// SetPhone sets the "phone" field.
+func (u *UserUpsert) SetPhone(v string) *UserUpsert {
+	u.Set(user.FieldPhone, v)
+	return u
+}
+
+// UpdatePhone sets the "phone" field to the value that was provided on create.
+func (u *UserUpsert) UpdatePhone() *UserUpsert {
+	u.SetExcluded(user.FieldPhone)
+	return u
+}
+
 // SetAvatar sets the "avatar" field.
 func (u *UserUpsert) SetAvatar(v string) *UserUpsert {
 	u.Set(user.FieldAvatar, v)
@@ -949,6 +1066,55 @@ func (u *UserUpsertOne) SetLastName(v string) *UserUpsertOne {
 func (u *UserUpsertOne) UpdateLastName() *UserUpsertOne {
 	return u.Update(func(s *UserUpsert) {
 		s.UpdateLastName()
+	})
+}
+
+// SetNickname sets the "nickname" field.
+func (u *UserUpsertOne) SetNickname(v string) *UserUpsertOne {
+	return u.Update(func(s *UserUpsert) {
+		s.SetNickname(v)
+	})
+}
+
+// UpdateNickname sets the "nickname" field to the value that was provided on create.
+func (u *UserUpsertOne) UpdateNickname() *UserUpsertOne {
+	return u.Update(func(s *UserUpsert) {
+		s.UpdateNickname()
+	})
+}
+
+// SetTokenBalance sets the "token_balance" field.
+func (u *UserUpsertOne) SetTokenBalance(v int64) *UserUpsertOne {
+	return u.Update(func(s *UserUpsert) {
+		s.SetTokenBalance(v)
+	})
+}
+
+// AddTokenBalance adds v to the "token_balance" field.
+func (u *UserUpsertOne) AddTokenBalance(v int64) *UserUpsertOne {
+	return u.Update(func(s *UserUpsert) {
+		s.AddTokenBalance(v)
+	})
+}
+
+// UpdateTokenBalance sets the "token_balance" field to the value that was provided on create.
+func (u *UserUpsertOne) UpdateTokenBalance() *UserUpsertOne {
+	return u.Update(func(s *UserUpsert) {
+		s.UpdateTokenBalance()
+	})
+}
+
+// SetPhone sets the "phone" field.
+func (u *UserUpsertOne) SetPhone(v string) *UserUpsertOne {
+	return u.Update(func(s *UserUpsert) {
+		s.SetPhone(v)
+	})
+}
+
+// UpdatePhone sets the "phone" field to the value that was provided on create.
+func (u *UserUpsertOne) UpdatePhone() *UserUpsertOne {
+	return u.Update(func(s *UserUpsert) {
+		s.UpdatePhone()
 	})
 }
 
@@ -1335,6 +1501,55 @@ func (u *UserUpsertBulk) SetLastName(v string) *UserUpsertBulk {
 func (u *UserUpsertBulk) UpdateLastName() *UserUpsertBulk {
 	return u.Update(func(s *UserUpsert) {
 		s.UpdateLastName()
+	})
+}
+
+// SetNickname sets the "nickname" field.
+func (u *UserUpsertBulk) SetNickname(v string) *UserUpsertBulk {
+	return u.Update(func(s *UserUpsert) {
+		s.SetNickname(v)
+	})
+}
+
+// UpdateNickname sets the "nickname" field to the value that was provided on create.
+func (u *UserUpsertBulk) UpdateNickname() *UserUpsertBulk {
+	return u.Update(func(s *UserUpsert) {
+		s.UpdateNickname()
+	})
+}
+
+// SetTokenBalance sets the "token_balance" field.
+func (u *UserUpsertBulk) SetTokenBalance(v int64) *UserUpsertBulk {
+	return u.Update(func(s *UserUpsert) {
+		s.SetTokenBalance(v)
+	})
+}
+
+// AddTokenBalance adds v to the "token_balance" field.
+func (u *UserUpsertBulk) AddTokenBalance(v int64) *UserUpsertBulk {
+	return u.Update(func(s *UserUpsert) {
+		s.AddTokenBalance(v)
+	})
+}
+
+// UpdateTokenBalance sets the "token_balance" field to the value that was provided on create.
+func (u *UserUpsertBulk) UpdateTokenBalance() *UserUpsertBulk {
+	return u.Update(func(s *UserUpsert) {
+		s.UpdateTokenBalance()
+	})
+}
+
+// SetPhone sets the "phone" field.
+func (u *UserUpsertBulk) SetPhone(v string) *UserUpsertBulk {
+	return u.Update(func(s *UserUpsert) {
+		s.SetPhone(v)
+	})
+}
+
+// UpdatePhone sets the "phone" field to the value that was provided on create.
+func (u *UserUpsertBulk) UpdatePhone() *UserUpsertBulk {
+	return u.Update(func(s *UserUpsert) {
+		s.UpdatePhone()
 	})
 }
 

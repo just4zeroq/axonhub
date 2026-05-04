@@ -9,7 +9,9 @@ import (
 	"github.com/looplj/axonhub/internal/ent/channelmodelpriceversion"
 	"github.com/looplj/axonhub/internal/ent/channeloverridetemplate"
 	"github.com/looplj/axonhub/internal/ent/channelprobe"
+	"github.com/looplj/axonhub/internal/ent/conversation"
 	"github.com/looplj/axonhub/internal/ent/datastorage"
+	"github.com/looplj/axonhub/internal/ent/message"
 	"github.com/looplj/axonhub/internal/ent/model"
 	"github.com/looplj/axonhub/internal/ent/oidcidentity"
 	"github.com/looplj/axonhub/internal/ent/predicate"
@@ -20,13 +22,17 @@ import (
 	"github.com/looplj/axonhub/internal/ent/request"
 	"github.com/looplj/axonhub/internal/ent/requestexecution"
 	"github.com/looplj/axonhub/internal/ent/role"
+	"github.com/looplj/axonhub/internal/ent/sharerapplication"
+	"github.com/looplj/axonhub/internal/ent/skill"
 	"github.com/looplj/axonhub/internal/ent/system"
 	"github.com/looplj/axonhub/internal/ent/thread"
+	"github.com/looplj/axonhub/internal/ent/tokentransaction"
 	"github.com/looplj/axonhub/internal/ent/trace"
 	"github.com/looplj/axonhub/internal/ent/usagelog"
 	"github.com/looplj/axonhub/internal/ent/user"
 	"github.com/looplj/axonhub/internal/ent/userproject"
 	"github.com/looplj/axonhub/internal/ent/userrole"
+	"github.com/looplj/axonhub/internal/ent/userskill"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
@@ -36,7 +42,7 @@ import (
 
 // schemaGraph holds a representation of ent/schema at runtime.
 var schemaGraph = func() *sqlgraph.Schema {
-	graph := &sqlgraph.Schema{Nodes: make([]*sqlgraph.Node, 23)}
+	graph := &sqlgraph.Schema{Nodes: make([]*sqlgraph.Node, 29)}
 	graph.Nodes[0] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   apikey.Table,
@@ -182,6 +188,26 @@ var schemaGraph = func() *sqlgraph.Schema {
 	}
 	graph.Nodes[6] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
+			Table:   conversation.Table,
+			Columns: conversation.Columns,
+			ID: &sqlgraph.FieldSpec{
+				Type:   field.TypeInt,
+				Column: conversation.FieldID,
+			},
+		},
+		Type: "Conversation",
+		Fields: map[string]*sqlgraph.FieldSpec{
+			conversation.FieldCreatedAt:  {Type: field.TypeTime, Column: conversation.FieldCreatedAt},
+			conversation.FieldUpdatedAt:  {Type: field.TypeTime, Column: conversation.FieldUpdatedAt},
+			conversation.FieldDeletedAt:  {Type: field.TypeInt, Column: conversation.FieldDeletedAt},
+			conversation.FieldUserID:     {Type: field.TypeInt, Column: conversation.FieldUserID},
+			conversation.FieldTargetType: {Type: field.TypeString, Column: conversation.FieldTargetType},
+			conversation.FieldTargetID:   {Type: field.TypeInt, Column: conversation.FieldTargetID},
+			conversation.FieldTitle:      {Type: field.TypeString, Column: conversation.FieldTitle},
+		},
+	}
+	graph.Nodes[7] = &sqlgraph.Node{
+		NodeSpec: sqlgraph.NodeSpec{
 			Table:   datastorage.Table,
 			Columns: datastorage.Columns,
 			ID: &sqlgraph.FieldSpec{
@@ -202,7 +228,27 @@ var schemaGraph = func() *sqlgraph.Schema {
 			datastorage.FieldStatus:      {Type: field.TypeEnum, Column: datastorage.FieldStatus},
 		},
 	}
-	graph.Nodes[7] = &sqlgraph.Node{
+	graph.Nodes[8] = &sqlgraph.Node{
+		NodeSpec: sqlgraph.NodeSpec{
+			Table:   message.Table,
+			Columns: message.Columns,
+			ID: &sqlgraph.FieldSpec{
+				Type:   field.TypeInt,
+				Column: message.FieldID,
+			},
+		},
+		Type: "Message",
+		Fields: map[string]*sqlgraph.FieldSpec{
+			message.FieldCreatedAt:      {Type: field.TypeTime, Column: message.FieldCreatedAt},
+			message.FieldUpdatedAt:      {Type: field.TypeTime, Column: message.FieldUpdatedAt},
+			message.FieldDeletedAt:      {Type: field.TypeInt, Column: message.FieldDeletedAt},
+			message.FieldConversationID: {Type: field.TypeInt, Column: message.FieldConversationID},
+			message.FieldRole:           {Type: field.TypeString, Column: message.FieldRole},
+			message.FieldContent:        {Type: field.TypeString, Column: message.FieldContent},
+			message.FieldTokenUsage:     {Type: field.TypeInt, Column: message.FieldTokenUsage},
+		},
+	}
+	graph.Nodes[9] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   model.Table,
 			Columns: model.Columns,
@@ -228,7 +274,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			model.FieldRemark:    {Type: field.TypeString, Column: model.FieldRemark},
 		},
 	}
-	graph.Nodes[8] = &sqlgraph.Node{
+	graph.Nodes[10] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   oidcidentity.Table,
 			Columns: oidcidentity.Columns,
@@ -250,7 +296,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			oidcidentity.FieldUserID:      {Type: field.TypeInt, Column: oidcidentity.FieldUserID},
 		},
 	}
-	graph.Nodes[9] = &sqlgraph.Node{
+	graph.Nodes[11] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   project.Table,
 			Columns: project.Columns,
@@ -270,7 +316,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			project.FieldProfiles:    {Type: field.TypeJSON, Column: project.FieldProfiles},
 		},
 	}
-	graph.Nodes[10] = &sqlgraph.Node{
+	graph.Nodes[12] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   prompt.Table,
 			Columns: prompt.Columns,
@@ -294,7 +340,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			prompt.FieldSettings:    {Type: field.TypeJSON, Column: prompt.FieldSettings},
 		},
 	}
-	graph.Nodes[11] = &sqlgraph.Node{
+	graph.Nodes[13] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   promptprotectionrule.Table,
 			Columns: promptprotectionrule.Columns,
@@ -315,7 +361,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			promptprotectionrule.FieldSettings:    {Type: field.TypeJSON, Column: promptprotectionrule.FieldSettings},
 		},
 	}
-	graph.Nodes[12] = &sqlgraph.Node{
+	graph.Nodes[14] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   providerquotastatus.Table,
 			Columns: providerquotastatus.Columns,
@@ -338,7 +384,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			providerquotastatus.FieldNextCheckAt:  {Type: field.TypeTime, Column: providerquotastatus.FieldNextCheckAt},
 		},
 	}
-	graph.Nodes[13] = &sqlgraph.Node{
+	graph.Nodes[15] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   request.Table,
 			Columns: request.Columns,
@@ -377,7 +423,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			request.FieldContentSavedAt:             {Type: field.TypeTime, Column: request.FieldContentSavedAt},
 		},
 	}
-	graph.Nodes[14] = &sqlgraph.Node{
+	graph.Nodes[16] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   requestexecution.Table,
 			Columns: requestexecution.Columns,
@@ -410,7 +456,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			requestexecution.FieldRequestHeaders:             {Type: field.TypeJSON, Column: requestexecution.FieldRequestHeaders},
 		},
 	}
-	graph.Nodes[15] = &sqlgraph.Node{
+	graph.Nodes[17] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   role.Table,
 			Columns: role.Columns,
@@ -430,7 +476,56 @@ var schemaGraph = func() *sqlgraph.Schema {
 			role.FieldScopes:    {Type: field.TypeJSON, Column: role.FieldScopes},
 		},
 	}
-	graph.Nodes[16] = &sqlgraph.Node{
+	graph.Nodes[18] = &sqlgraph.Node{
+		NodeSpec: sqlgraph.NodeSpec{
+			Table:   sharerapplication.Table,
+			Columns: sharerapplication.Columns,
+			ID: &sqlgraph.FieldSpec{
+				Type:   field.TypeInt,
+				Column: sharerapplication.FieldID,
+			},
+		},
+		Type: "SharerApplication",
+		Fields: map[string]*sqlgraph.FieldSpec{
+			sharerapplication.FieldCreatedAt:  {Type: field.TypeTime, Column: sharerapplication.FieldCreatedAt},
+			sharerapplication.FieldUpdatedAt:  {Type: field.TypeTime, Column: sharerapplication.FieldUpdatedAt},
+			sharerapplication.FieldDeletedAt:  {Type: field.TypeInt, Column: sharerapplication.FieldDeletedAt},
+			sharerapplication.FieldUserID:     {Type: field.TypeInt, Column: sharerapplication.FieldUserID},
+			sharerapplication.FieldEmail:      {Type: field.TypeString, Column: sharerapplication.FieldEmail},
+			sharerapplication.FieldTelegram:   {Type: field.TypeString, Column: sharerapplication.FieldTelegram},
+			sharerapplication.FieldWechat:     {Type: field.TypeString, Column: sharerapplication.FieldWechat},
+			sharerapplication.FieldPhone:      {Type: field.TypeString, Column: sharerapplication.FieldPhone},
+			sharerapplication.FieldBio:        {Type: field.TypeString, Column: sharerapplication.FieldBio},
+			sharerapplication.FieldMotivation: {Type: field.TypeString, Column: sharerapplication.FieldMotivation},
+			sharerapplication.FieldStatus:     {Type: field.TypeEnum, Column: sharerapplication.FieldStatus},
+		},
+	}
+	graph.Nodes[19] = &sqlgraph.Node{
+		NodeSpec: sqlgraph.NodeSpec{
+			Table:   skill.Table,
+			Columns: skill.Columns,
+			ID: &sqlgraph.FieldSpec{
+				Type:   field.TypeInt,
+				Column: skill.FieldID,
+			},
+		},
+		Type: "Skill",
+		Fields: map[string]*sqlgraph.FieldSpec{
+			skill.FieldCreatedAt:    {Type: field.TypeTime, Column: skill.FieldCreatedAt},
+			skill.FieldUpdatedAt:    {Type: field.TypeTime, Column: skill.FieldUpdatedAt},
+			skill.FieldDeletedAt:    {Type: field.TypeInt, Column: skill.FieldDeletedAt},
+			skill.FieldName:         {Type: field.TypeString, Column: skill.FieldName},
+			skill.FieldDescription:  {Type: field.TypeString, Column: skill.FieldDescription},
+			skill.FieldIcon:         {Type: field.TypeString, Column: skill.FieldIcon},
+			skill.FieldSystemPrompt: {Type: field.TypeString, Column: skill.FieldSystemPrompt},
+			skill.FieldCategory:     {Type: field.TypeString, Column: skill.FieldCategory},
+			skill.FieldTags:         {Type: field.TypeJSON, Column: skill.FieldTags},
+			skill.FieldModelID:      {Type: field.TypeString, Column: skill.FieldModelID},
+			skill.FieldStatus:       {Type: field.TypeString, Column: skill.FieldStatus},
+			skill.FieldCreatedBy:    {Type: field.TypeInt, Column: skill.FieldCreatedBy},
+		},
+	}
+	graph.Nodes[20] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   system.Table,
 			Columns: system.Columns,
@@ -448,7 +543,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			system.FieldValue:     {Type: field.TypeString, Column: system.FieldValue},
 		},
 	}
-	graph.Nodes[17] = &sqlgraph.Node{
+	graph.Nodes[21] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   thread.Table,
 			Columns: thread.Columns,
@@ -465,7 +560,29 @@ var schemaGraph = func() *sqlgraph.Schema {
 			thread.FieldThreadID:  {Type: field.TypeString, Column: thread.FieldThreadID},
 		},
 	}
-	graph.Nodes[18] = &sqlgraph.Node{
+	graph.Nodes[22] = &sqlgraph.Node{
+		NodeSpec: sqlgraph.NodeSpec{
+			Table:   tokentransaction.Table,
+			Columns: tokentransaction.Columns,
+			ID: &sqlgraph.FieldSpec{
+				Type:   field.TypeInt,
+				Column: tokentransaction.FieldID,
+			},
+		},
+		Type: "TokenTransaction",
+		Fields: map[string]*sqlgraph.FieldSpec{
+			tokentransaction.FieldCreatedAt:       {Type: field.TypeTime, Column: tokentransaction.FieldCreatedAt},
+			tokentransaction.FieldUpdatedAt:       {Type: field.TypeTime, Column: tokentransaction.FieldUpdatedAt},
+			tokentransaction.FieldDeletedAt:       {Type: field.TypeInt, Column: tokentransaction.FieldDeletedAt},
+			tokentransaction.FieldUserID:          {Type: field.TypeInt, Column: tokentransaction.FieldUserID},
+			tokentransaction.FieldAmount:          {Type: field.TypeInt64, Column: tokentransaction.FieldAmount},
+			tokentransaction.FieldBalanceSnapshot: {Type: field.TypeInt64, Column: tokentransaction.FieldBalanceSnapshot},
+			tokentransaction.FieldType:            {Type: field.TypeString, Column: tokentransaction.FieldType},
+			tokentransaction.FieldRefType:         {Type: field.TypeString, Column: tokentransaction.FieldRefType},
+			tokentransaction.FieldRefID:           {Type: field.TypeInt, Column: tokentransaction.FieldRefID},
+		},
+	}
+	graph.Nodes[23] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   trace.Table,
 			Columns: trace.Columns,
@@ -483,7 +600,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			trace.FieldThreadID:  {Type: field.TypeInt, Column: trace.FieldThreadID},
 		},
 	}
-	graph.Nodes[19] = &sqlgraph.Node{
+	graph.Nodes[24] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   usagelog.Table,
 			Columns: usagelog.Columns,
@@ -520,7 +637,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			usagelog.FieldCostPriceReferenceID:               {Type: field.TypeString, Column: usagelog.FieldCostPriceReferenceID},
 		},
 	}
-	graph.Nodes[20] = &sqlgraph.Node{
+	graph.Nodes[25] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   user.Table,
 			Columns: user.Columns,
@@ -540,12 +657,15 @@ var schemaGraph = func() *sqlgraph.Schema {
 			user.FieldPassword:       {Type: field.TypeString, Column: user.FieldPassword},
 			user.FieldFirstName:      {Type: field.TypeString, Column: user.FieldFirstName},
 			user.FieldLastName:       {Type: field.TypeString, Column: user.FieldLastName},
+			user.FieldNickname:       {Type: field.TypeString, Column: user.FieldNickname},
+			user.FieldTokenBalance:   {Type: field.TypeInt64, Column: user.FieldTokenBalance},
+			user.FieldPhone:          {Type: field.TypeString, Column: user.FieldPhone},
 			user.FieldAvatar:         {Type: field.TypeString, Column: user.FieldAvatar},
 			user.FieldIsOwner:        {Type: field.TypeBool, Column: user.FieldIsOwner},
 			user.FieldScopes:         {Type: field.TypeJSON, Column: user.FieldScopes},
 		},
 	}
-	graph.Nodes[21] = &sqlgraph.Node{
+	graph.Nodes[26] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   userproject.Table,
 			Columns: userproject.Columns,
@@ -564,7 +684,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			userproject.FieldScopes:    {Type: field.TypeJSON, Column: userproject.FieldScopes},
 		},
 	}
-	graph.Nodes[22] = &sqlgraph.Node{
+	graph.Nodes[27] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   userrole.Table,
 			Columns: userrole.Columns,
@@ -579,6 +699,25 @@ var schemaGraph = func() *sqlgraph.Schema {
 			userrole.FieldRoleID:    {Type: field.TypeInt, Column: userrole.FieldRoleID},
 			userrole.FieldCreatedAt: {Type: field.TypeTime, Column: userrole.FieldCreatedAt},
 			userrole.FieldUpdatedAt: {Type: field.TypeTime, Column: userrole.FieldUpdatedAt},
+		},
+	}
+	graph.Nodes[28] = &sqlgraph.Node{
+		NodeSpec: sqlgraph.NodeSpec{
+			Table:   userskill.Table,
+			Columns: userskill.Columns,
+			ID: &sqlgraph.FieldSpec{
+				Type:   field.TypeInt,
+				Column: userskill.FieldID,
+			},
+		},
+		Type: "UserSkill",
+		Fields: map[string]*sqlgraph.FieldSpec{
+			userskill.FieldCreatedAt: {Type: field.TypeTime, Column: userskill.FieldCreatedAt},
+			userskill.FieldUpdatedAt: {Type: field.TypeTime, Column: userskill.FieldUpdatedAt},
+			userskill.FieldDeletedAt: {Type: field.TypeInt, Column: userskill.FieldDeletedAt},
+			userskill.FieldUserID:    {Type: field.TypeInt, Column: userskill.FieldUserID},
+			userskill.FieldSkillID:   {Type: field.TypeInt, Column: userskill.FieldSkillID},
+			userskill.FieldEnabled:   {Type: field.TypeBool, Column: userskill.FieldEnabled},
 		},
 	}
 	graph.MustAddE(
@@ -2072,6 +2211,81 @@ func (f *ChannelProbeFilter) WhereHasChannelWith(preds ...predicate.Channel) {
 }
 
 // addPredicate implements the predicateAdder interface.
+func (_q *ConversationQuery) addPredicate(pred func(s *sql.Selector)) {
+	_q.predicates = append(_q.predicates, pred)
+}
+
+// Filter returns a Filter implementation to apply filters on the ConversationQuery builder.
+func (_q *ConversationQuery) Filter() *ConversationFilter {
+	return &ConversationFilter{config: _q.config, predicateAdder: _q}
+}
+
+// addPredicate implements the predicateAdder interface.
+func (m *ConversationMutation) addPredicate(pred func(s *sql.Selector)) {
+	m.predicates = append(m.predicates, pred)
+}
+
+// Filter returns an entql.Where implementation to apply filters on the ConversationMutation builder.
+func (m *ConversationMutation) Filter() *ConversationFilter {
+	return &ConversationFilter{config: m.config, predicateAdder: m}
+}
+
+// ConversationFilter provides a generic filtering capability at runtime for ConversationQuery.
+type ConversationFilter struct {
+	predicateAdder
+	config
+}
+
+// Where applies the entql predicate on the query filter.
+func (f *ConversationFilter) Where(p entql.P) {
+	f.addPredicate(func(s *sql.Selector) {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[6].Type, p, s); err != nil {
+			s.AddError(err)
+		}
+	})
+}
+
+// WhereID applies the entql int predicate on the id field.
+func (f *ConversationFilter) WhereID(p entql.IntP) {
+	f.Where(p.Field(conversation.FieldID))
+}
+
+// WhereCreatedAt applies the entql time.Time predicate on the created_at field.
+func (f *ConversationFilter) WhereCreatedAt(p entql.TimeP) {
+	f.Where(p.Field(conversation.FieldCreatedAt))
+}
+
+// WhereUpdatedAt applies the entql time.Time predicate on the updated_at field.
+func (f *ConversationFilter) WhereUpdatedAt(p entql.TimeP) {
+	f.Where(p.Field(conversation.FieldUpdatedAt))
+}
+
+// WhereDeletedAt applies the entql int predicate on the deleted_at field.
+func (f *ConversationFilter) WhereDeletedAt(p entql.IntP) {
+	f.Where(p.Field(conversation.FieldDeletedAt))
+}
+
+// WhereUserID applies the entql int predicate on the user_id field.
+func (f *ConversationFilter) WhereUserID(p entql.IntP) {
+	f.Where(p.Field(conversation.FieldUserID))
+}
+
+// WhereTargetType applies the entql string predicate on the target_type field.
+func (f *ConversationFilter) WhereTargetType(p entql.StringP) {
+	f.Where(p.Field(conversation.FieldTargetType))
+}
+
+// WhereTargetID applies the entql int predicate on the target_id field.
+func (f *ConversationFilter) WhereTargetID(p entql.IntP) {
+	f.Where(p.Field(conversation.FieldTargetID))
+}
+
+// WhereTitle applies the entql string predicate on the title field.
+func (f *ConversationFilter) WhereTitle(p entql.StringP) {
+	f.Where(p.Field(conversation.FieldTitle))
+}
+
+// addPredicate implements the predicateAdder interface.
 func (_q *DataStorageQuery) addPredicate(pred func(s *sql.Selector)) {
 	_q.predicates = append(_q.predicates, pred)
 }
@@ -2100,7 +2314,7 @@ type DataStorageFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *DataStorageFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[6].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[7].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -2185,6 +2399,81 @@ func (f *DataStorageFilter) WhereHasExecutionsWith(preds ...predicate.RequestExe
 }
 
 // addPredicate implements the predicateAdder interface.
+func (_q *MessageQuery) addPredicate(pred func(s *sql.Selector)) {
+	_q.predicates = append(_q.predicates, pred)
+}
+
+// Filter returns a Filter implementation to apply filters on the MessageQuery builder.
+func (_q *MessageQuery) Filter() *MessageFilter {
+	return &MessageFilter{config: _q.config, predicateAdder: _q}
+}
+
+// addPredicate implements the predicateAdder interface.
+func (m *MessageMutation) addPredicate(pred func(s *sql.Selector)) {
+	m.predicates = append(m.predicates, pred)
+}
+
+// Filter returns an entql.Where implementation to apply filters on the MessageMutation builder.
+func (m *MessageMutation) Filter() *MessageFilter {
+	return &MessageFilter{config: m.config, predicateAdder: m}
+}
+
+// MessageFilter provides a generic filtering capability at runtime for MessageQuery.
+type MessageFilter struct {
+	predicateAdder
+	config
+}
+
+// Where applies the entql predicate on the query filter.
+func (f *MessageFilter) Where(p entql.P) {
+	f.addPredicate(func(s *sql.Selector) {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[8].Type, p, s); err != nil {
+			s.AddError(err)
+		}
+	})
+}
+
+// WhereID applies the entql int predicate on the id field.
+func (f *MessageFilter) WhereID(p entql.IntP) {
+	f.Where(p.Field(message.FieldID))
+}
+
+// WhereCreatedAt applies the entql time.Time predicate on the created_at field.
+func (f *MessageFilter) WhereCreatedAt(p entql.TimeP) {
+	f.Where(p.Field(message.FieldCreatedAt))
+}
+
+// WhereUpdatedAt applies the entql time.Time predicate on the updated_at field.
+func (f *MessageFilter) WhereUpdatedAt(p entql.TimeP) {
+	f.Where(p.Field(message.FieldUpdatedAt))
+}
+
+// WhereDeletedAt applies the entql int predicate on the deleted_at field.
+func (f *MessageFilter) WhereDeletedAt(p entql.IntP) {
+	f.Where(p.Field(message.FieldDeletedAt))
+}
+
+// WhereConversationID applies the entql int predicate on the conversation_id field.
+func (f *MessageFilter) WhereConversationID(p entql.IntP) {
+	f.Where(p.Field(message.FieldConversationID))
+}
+
+// WhereRole applies the entql string predicate on the role field.
+func (f *MessageFilter) WhereRole(p entql.StringP) {
+	f.Where(p.Field(message.FieldRole))
+}
+
+// WhereContent applies the entql string predicate on the content field.
+func (f *MessageFilter) WhereContent(p entql.StringP) {
+	f.Where(p.Field(message.FieldContent))
+}
+
+// WhereTokenUsage applies the entql int predicate on the token_usage field.
+func (f *MessageFilter) WhereTokenUsage(p entql.IntP) {
+	f.Where(p.Field(message.FieldTokenUsage))
+}
+
+// addPredicate implements the predicateAdder interface.
 func (_q *ModelQuery) addPredicate(pred func(s *sql.Selector)) {
 	_q.predicates = append(_q.predicates, pred)
 }
@@ -2213,7 +2502,7 @@ type ModelFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *ModelFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[7].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[9].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -2318,7 +2607,7 @@ type OIDCIdentityFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *OIDCIdentityFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[8].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[10].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -2417,7 +2706,7 @@ type ProjectFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *ProjectFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[9].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[11].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -2618,7 +2907,7 @@ type PromptFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *PromptFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[10].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[12].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -2727,7 +3016,7 @@ type PromptProtectionRuleFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *PromptProtectionRuleFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[11].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[13].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -2807,7 +3096,7 @@ type ProviderQuotaStatusFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *ProviderQuotaStatusFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[12].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[14].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -2911,7 +3200,7 @@ type RequestFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *RequestFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[13].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[15].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -3179,7 +3468,7 @@ type RequestExecutionFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *RequestExecutionFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[14].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[16].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -3361,7 +3650,7 @@ type RoleFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *RoleFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[15].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[17].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -3450,6 +3739,201 @@ func (f *RoleFilter) WhereHasUserRolesWith(preds ...predicate.UserRole) {
 }
 
 // addPredicate implements the predicateAdder interface.
+func (_q *SharerApplicationQuery) addPredicate(pred func(s *sql.Selector)) {
+	_q.predicates = append(_q.predicates, pred)
+}
+
+// Filter returns a Filter implementation to apply filters on the SharerApplicationQuery builder.
+func (_q *SharerApplicationQuery) Filter() *SharerApplicationFilter {
+	return &SharerApplicationFilter{config: _q.config, predicateAdder: _q}
+}
+
+// addPredicate implements the predicateAdder interface.
+func (m *SharerApplicationMutation) addPredicate(pred func(s *sql.Selector)) {
+	m.predicates = append(m.predicates, pred)
+}
+
+// Filter returns an entql.Where implementation to apply filters on the SharerApplicationMutation builder.
+func (m *SharerApplicationMutation) Filter() *SharerApplicationFilter {
+	return &SharerApplicationFilter{config: m.config, predicateAdder: m}
+}
+
+// SharerApplicationFilter provides a generic filtering capability at runtime for SharerApplicationQuery.
+type SharerApplicationFilter struct {
+	predicateAdder
+	config
+}
+
+// Where applies the entql predicate on the query filter.
+func (f *SharerApplicationFilter) Where(p entql.P) {
+	f.addPredicate(func(s *sql.Selector) {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[18].Type, p, s); err != nil {
+			s.AddError(err)
+		}
+	})
+}
+
+// WhereID applies the entql int predicate on the id field.
+func (f *SharerApplicationFilter) WhereID(p entql.IntP) {
+	f.Where(p.Field(sharerapplication.FieldID))
+}
+
+// WhereCreatedAt applies the entql time.Time predicate on the created_at field.
+func (f *SharerApplicationFilter) WhereCreatedAt(p entql.TimeP) {
+	f.Where(p.Field(sharerapplication.FieldCreatedAt))
+}
+
+// WhereUpdatedAt applies the entql time.Time predicate on the updated_at field.
+func (f *SharerApplicationFilter) WhereUpdatedAt(p entql.TimeP) {
+	f.Where(p.Field(sharerapplication.FieldUpdatedAt))
+}
+
+// WhereDeletedAt applies the entql int predicate on the deleted_at field.
+func (f *SharerApplicationFilter) WhereDeletedAt(p entql.IntP) {
+	f.Where(p.Field(sharerapplication.FieldDeletedAt))
+}
+
+// WhereUserID applies the entql int predicate on the user_id field.
+func (f *SharerApplicationFilter) WhereUserID(p entql.IntP) {
+	f.Where(p.Field(sharerapplication.FieldUserID))
+}
+
+// WhereEmail applies the entql string predicate on the email field.
+func (f *SharerApplicationFilter) WhereEmail(p entql.StringP) {
+	f.Where(p.Field(sharerapplication.FieldEmail))
+}
+
+// WhereTelegram applies the entql string predicate on the telegram field.
+func (f *SharerApplicationFilter) WhereTelegram(p entql.StringP) {
+	f.Where(p.Field(sharerapplication.FieldTelegram))
+}
+
+// WhereWechat applies the entql string predicate on the wechat field.
+func (f *SharerApplicationFilter) WhereWechat(p entql.StringP) {
+	f.Where(p.Field(sharerapplication.FieldWechat))
+}
+
+// WherePhone applies the entql string predicate on the phone field.
+func (f *SharerApplicationFilter) WherePhone(p entql.StringP) {
+	f.Where(p.Field(sharerapplication.FieldPhone))
+}
+
+// WhereBio applies the entql string predicate on the bio field.
+func (f *SharerApplicationFilter) WhereBio(p entql.StringP) {
+	f.Where(p.Field(sharerapplication.FieldBio))
+}
+
+// WhereMotivation applies the entql string predicate on the motivation field.
+func (f *SharerApplicationFilter) WhereMotivation(p entql.StringP) {
+	f.Where(p.Field(sharerapplication.FieldMotivation))
+}
+
+// WhereStatus applies the entql string predicate on the status field.
+func (f *SharerApplicationFilter) WhereStatus(p entql.StringP) {
+	f.Where(p.Field(sharerapplication.FieldStatus))
+}
+
+// addPredicate implements the predicateAdder interface.
+func (_q *SkillQuery) addPredicate(pred func(s *sql.Selector)) {
+	_q.predicates = append(_q.predicates, pred)
+}
+
+// Filter returns a Filter implementation to apply filters on the SkillQuery builder.
+func (_q *SkillQuery) Filter() *SkillFilter {
+	return &SkillFilter{config: _q.config, predicateAdder: _q}
+}
+
+// addPredicate implements the predicateAdder interface.
+func (m *SkillMutation) addPredicate(pred func(s *sql.Selector)) {
+	m.predicates = append(m.predicates, pred)
+}
+
+// Filter returns an entql.Where implementation to apply filters on the SkillMutation builder.
+func (m *SkillMutation) Filter() *SkillFilter {
+	return &SkillFilter{config: m.config, predicateAdder: m}
+}
+
+// SkillFilter provides a generic filtering capability at runtime for SkillQuery.
+type SkillFilter struct {
+	predicateAdder
+	config
+}
+
+// Where applies the entql predicate on the query filter.
+func (f *SkillFilter) Where(p entql.P) {
+	f.addPredicate(func(s *sql.Selector) {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[19].Type, p, s); err != nil {
+			s.AddError(err)
+		}
+	})
+}
+
+// WhereID applies the entql int predicate on the id field.
+func (f *SkillFilter) WhereID(p entql.IntP) {
+	f.Where(p.Field(skill.FieldID))
+}
+
+// WhereCreatedAt applies the entql time.Time predicate on the created_at field.
+func (f *SkillFilter) WhereCreatedAt(p entql.TimeP) {
+	f.Where(p.Field(skill.FieldCreatedAt))
+}
+
+// WhereUpdatedAt applies the entql time.Time predicate on the updated_at field.
+func (f *SkillFilter) WhereUpdatedAt(p entql.TimeP) {
+	f.Where(p.Field(skill.FieldUpdatedAt))
+}
+
+// WhereDeletedAt applies the entql int predicate on the deleted_at field.
+func (f *SkillFilter) WhereDeletedAt(p entql.IntP) {
+	f.Where(p.Field(skill.FieldDeletedAt))
+}
+
+// WhereName applies the entql string predicate on the name field.
+func (f *SkillFilter) WhereName(p entql.StringP) {
+	f.Where(p.Field(skill.FieldName))
+}
+
+// WhereDescription applies the entql string predicate on the description field.
+func (f *SkillFilter) WhereDescription(p entql.StringP) {
+	f.Where(p.Field(skill.FieldDescription))
+}
+
+// WhereIcon applies the entql string predicate on the icon field.
+func (f *SkillFilter) WhereIcon(p entql.StringP) {
+	f.Where(p.Field(skill.FieldIcon))
+}
+
+// WhereSystemPrompt applies the entql string predicate on the system_prompt field.
+func (f *SkillFilter) WhereSystemPrompt(p entql.StringP) {
+	f.Where(p.Field(skill.FieldSystemPrompt))
+}
+
+// WhereCategory applies the entql string predicate on the category field.
+func (f *SkillFilter) WhereCategory(p entql.StringP) {
+	f.Where(p.Field(skill.FieldCategory))
+}
+
+// WhereTags applies the entql json.RawMessage predicate on the tags field.
+func (f *SkillFilter) WhereTags(p entql.BytesP) {
+	f.Where(p.Field(skill.FieldTags))
+}
+
+// WhereModelID applies the entql string predicate on the model_id field.
+func (f *SkillFilter) WhereModelID(p entql.StringP) {
+	f.Where(p.Field(skill.FieldModelID))
+}
+
+// WhereStatus applies the entql string predicate on the status field.
+func (f *SkillFilter) WhereStatus(p entql.StringP) {
+	f.Where(p.Field(skill.FieldStatus))
+}
+
+// WhereCreatedBy applies the entql int predicate on the created_by field.
+func (f *SkillFilter) WhereCreatedBy(p entql.IntP) {
+	f.Where(p.Field(skill.FieldCreatedBy))
+}
+
+// addPredicate implements the predicateAdder interface.
 func (_q *SystemQuery) addPredicate(pred func(s *sql.Selector)) {
 	_q.predicates = append(_q.predicates, pred)
 }
@@ -3478,7 +3962,7 @@ type SystemFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *SystemFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[16].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[20].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -3543,7 +4027,7 @@ type ThreadFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *ThreadFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[17].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[21].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -3603,6 +4087,91 @@ func (f *ThreadFilter) WhereHasTracesWith(preds ...predicate.Trace) {
 }
 
 // addPredicate implements the predicateAdder interface.
+func (_q *TokenTransactionQuery) addPredicate(pred func(s *sql.Selector)) {
+	_q.predicates = append(_q.predicates, pred)
+}
+
+// Filter returns a Filter implementation to apply filters on the TokenTransactionQuery builder.
+func (_q *TokenTransactionQuery) Filter() *TokenTransactionFilter {
+	return &TokenTransactionFilter{config: _q.config, predicateAdder: _q}
+}
+
+// addPredicate implements the predicateAdder interface.
+func (m *TokenTransactionMutation) addPredicate(pred func(s *sql.Selector)) {
+	m.predicates = append(m.predicates, pred)
+}
+
+// Filter returns an entql.Where implementation to apply filters on the TokenTransactionMutation builder.
+func (m *TokenTransactionMutation) Filter() *TokenTransactionFilter {
+	return &TokenTransactionFilter{config: m.config, predicateAdder: m}
+}
+
+// TokenTransactionFilter provides a generic filtering capability at runtime for TokenTransactionQuery.
+type TokenTransactionFilter struct {
+	predicateAdder
+	config
+}
+
+// Where applies the entql predicate on the query filter.
+func (f *TokenTransactionFilter) Where(p entql.P) {
+	f.addPredicate(func(s *sql.Selector) {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[22].Type, p, s); err != nil {
+			s.AddError(err)
+		}
+	})
+}
+
+// WhereID applies the entql int predicate on the id field.
+func (f *TokenTransactionFilter) WhereID(p entql.IntP) {
+	f.Where(p.Field(tokentransaction.FieldID))
+}
+
+// WhereCreatedAt applies the entql time.Time predicate on the created_at field.
+func (f *TokenTransactionFilter) WhereCreatedAt(p entql.TimeP) {
+	f.Where(p.Field(tokentransaction.FieldCreatedAt))
+}
+
+// WhereUpdatedAt applies the entql time.Time predicate on the updated_at field.
+func (f *TokenTransactionFilter) WhereUpdatedAt(p entql.TimeP) {
+	f.Where(p.Field(tokentransaction.FieldUpdatedAt))
+}
+
+// WhereDeletedAt applies the entql int predicate on the deleted_at field.
+func (f *TokenTransactionFilter) WhereDeletedAt(p entql.IntP) {
+	f.Where(p.Field(tokentransaction.FieldDeletedAt))
+}
+
+// WhereUserID applies the entql int predicate on the user_id field.
+func (f *TokenTransactionFilter) WhereUserID(p entql.IntP) {
+	f.Where(p.Field(tokentransaction.FieldUserID))
+}
+
+// WhereAmount applies the entql int64 predicate on the amount field.
+func (f *TokenTransactionFilter) WhereAmount(p entql.Int64P) {
+	f.Where(p.Field(tokentransaction.FieldAmount))
+}
+
+// WhereBalanceSnapshot applies the entql int64 predicate on the balance_snapshot field.
+func (f *TokenTransactionFilter) WhereBalanceSnapshot(p entql.Int64P) {
+	f.Where(p.Field(tokentransaction.FieldBalanceSnapshot))
+}
+
+// WhereType applies the entql string predicate on the type field.
+func (f *TokenTransactionFilter) WhereType(p entql.StringP) {
+	f.Where(p.Field(tokentransaction.FieldType))
+}
+
+// WhereRefType applies the entql string predicate on the ref_type field.
+func (f *TokenTransactionFilter) WhereRefType(p entql.StringP) {
+	f.Where(p.Field(tokentransaction.FieldRefType))
+}
+
+// WhereRefID applies the entql int predicate on the ref_id field.
+func (f *TokenTransactionFilter) WhereRefID(p entql.IntP) {
+	f.Where(p.Field(tokentransaction.FieldRefID))
+}
+
+// addPredicate implements the predicateAdder interface.
 func (_q *TraceQuery) addPredicate(pred func(s *sql.Selector)) {
 	_q.predicates = append(_q.predicates, pred)
 }
@@ -3631,7 +4200,7 @@ type TraceFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *TraceFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[18].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[23].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -3738,7 +4307,7 @@ type UsageLogFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UsageLogFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[19].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[24].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -3940,7 +4509,7 @@ type UserFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[20].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[25].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -3994,6 +4563,21 @@ func (f *UserFilter) WhereFirstName(p entql.StringP) {
 // WhereLastName applies the entql string predicate on the last_name field.
 func (f *UserFilter) WhereLastName(p entql.StringP) {
 	f.Where(p.Field(user.FieldLastName))
+}
+
+// WhereNickname applies the entql string predicate on the nickname field.
+func (f *UserFilter) WhereNickname(p entql.StringP) {
+	f.Where(p.Field(user.FieldNickname))
+}
+
+// WhereTokenBalance applies the entql int64 predicate on the token_balance field.
+func (f *UserFilter) WhereTokenBalance(p entql.Int64P) {
+	f.Where(p.Field(user.FieldTokenBalance))
+}
+
+// WherePhone applies the entql string predicate on the phone field.
+func (f *UserFilter) WherePhone(p entql.StringP) {
+	f.Where(p.Field(user.FieldPhone))
 }
 
 // WhereAvatar applies the entql string predicate on the avatar field.
@@ -4138,7 +4722,7 @@ type UserProjectFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserProjectFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[21].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[26].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -4236,7 +4820,7 @@ type UserRoleFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserRoleFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[22].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[27].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -4293,4 +4877,74 @@ func (f *UserRoleFilter) WhereHasRoleWith(preds ...predicate.Role) {
 			p(s)
 		}
 	})))
+}
+
+// addPredicate implements the predicateAdder interface.
+func (_q *UserSkillQuery) addPredicate(pred func(s *sql.Selector)) {
+	_q.predicates = append(_q.predicates, pred)
+}
+
+// Filter returns a Filter implementation to apply filters on the UserSkillQuery builder.
+func (_q *UserSkillQuery) Filter() *UserSkillFilter {
+	return &UserSkillFilter{config: _q.config, predicateAdder: _q}
+}
+
+// addPredicate implements the predicateAdder interface.
+func (m *UserSkillMutation) addPredicate(pred func(s *sql.Selector)) {
+	m.predicates = append(m.predicates, pred)
+}
+
+// Filter returns an entql.Where implementation to apply filters on the UserSkillMutation builder.
+func (m *UserSkillMutation) Filter() *UserSkillFilter {
+	return &UserSkillFilter{config: m.config, predicateAdder: m}
+}
+
+// UserSkillFilter provides a generic filtering capability at runtime for UserSkillQuery.
+type UserSkillFilter struct {
+	predicateAdder
+	config
+}
+
+// Where applies the entql predicate on the query filter.
+func (f *UserSkillFilter) Where(p entql.P) {
+	f.addPredicate(func(s *sql.Selector) {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[28].Type, p, s); err != nil {
+			s.AddError(err)
+		}
+	})
+}
+
+// WhereID applies the entql int predicate on the id field.
+func (f *UserSkillFilter) WhereID(p entql.IntP) {
+	f.Where(p.Field(userskill.FieldID))
+}
+
+// WhereCreatedAt applies the entql time.Time predicate on the created_at field.
+func (f *UserSkillFilter) WhereCreatedAt(p entql.TimeP) {
+	f.Where(p.Field(userskill.FieldCreatedAt))
+}
+
+// WhereUpdatedAt applies the entql time.Time predicate on the updated_at field.
+func (f *UserSkillFilter) WhereUpdatedAt(p entql.TimeP) {
+	f.Where(p.Field(userskill.FieldUpdatedAt))
+}
+
+// WhereDeletedAt applies the entql int predicate on the deleted_at field.
+func (f *UserSkillFilter) WhereDeletedAt(p entql.IntP) {
+	f.Where(p.Field(userskill.FieldDeletedAt))
+}
+
+// WhereUserID applies the entql int predicate on the user_id field.
+func (f *UserSkillFilter) WhereUserID(p entql.IntP) {
+	f.Where(p.Field(userskill.FieldUserID))
+}
+
+// WhereSkillID applies the entql int predicate on the skill_id field.
+func (f *UserSkillFilter) WhereSkillID(p entql.IntP) {
+	f.Where(p.Field(userskill.FieldSkillID))
+}
+
+// WhereEnabled applies the entql bool predicate on the enabled field.
+func (f *UserSkillFilter) WhereEnabled(p entql.BoolP) {
+	f.Where(p.Field(userskill.FieldEnabled))
 }

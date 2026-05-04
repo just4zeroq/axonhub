@@ -13,7 +13,9 @@ import (
 	"github.com/looplj/axonhub/internal/ent/channelmodelpriceversion"
 	"github.com/looplj/axonhub/internal/ent/channeloverridetemplate"
 	"github.com/looplj/axonhub/internal/ent/channelprobe"
+	"github.com/looplj/axonhub/internal/ent/conversation"
 	"github.com/looplj/axonhub/internal/ent/datastorage"
+	"github.com/looplj/axonhub/internal/ent/message"
 	"github.com/looplj/axonhub/internal/ent/model"
 	"github.com/looplj/axonhub/internal/ent/oidcidentity"
 	"github.com/looplj/axonhub/internal/ent/predicate"
@@ -24,13 +26,17 @@ import (
 	"github.com/looplj/axonhub/internal/ent/request"
 	"github.com/looplj/axonhub/internal/ent/requestexecution"
 	"github.com/looplj/axonhub/internal/ent/role"
+	"github.com/looplj/axonhub/internal/ent/sharerapplication"
+	"github.com/looplj/axonhub/internal/ent/skill"
 	"github.com/looplj/axonhub/internal/ent/system"
 	"github.com/looplj/axonhub/internal/ent/thread"
+	"github.com/looplj/axonhub/internal/ent/tokentransaction"
 	"github.com/looplj/axonhub/internal/ent/trace"
 	"github.com/looplj/axonhub/internal/ent/usagelog"
 	"github.com/looplj/axonhub/internal/ent/user"
 	"github.com/looplj/axonhub/internal/ent/userproject"
 	"github.com/looplj/axonhub/internal/ent/userrole"
+	"github.com/looplj/axonhub/internal/ent/userskill"
 )
 
 // APIKeyWhereInput represents a where input for filtering APIKey queries.
@@ -2829,6 +2835,374 @@ func (i *ChannelProbeWhereInput) P() (predicate.ChannelProbe, error) {
 	}
 }
 
+// ConversationWhereInput represents a where input for filtering Conversation queries.
+type ConversationWhereInput struct {
+	Predicates []predicate.Conversation  `json:"-"`
+	Not        *ConversationWhereInput   `json:"not,omitempty"`
+	Or         []*ConversationWhereInput `json:"or,omitempty"`
+	And        []*ConversationWhereInput `json:"and,omitempty"`
+
+	// "id" field predicates.
+	ID      *int  `json:"id,omitempty"`
+	IDNEQ   *int  `json:"idNEQ,omitempty"`
+	IDIn    []int `json:"idIn,omitempty"`
+	IDNotIn []int `json:"idNotIn,omitempty"`
+	IDGT    *int  `json:"idGT,omitempty"`
+	IDGTE   *int  `json:"idGTE,omitempty"`
+	IDLT    *int  `json:"idLT,omitempty"`
+	IDLTE   *int  `json:"idLTE,omitempty"`
+
+	// "created_at" field predicates.
+	CreatedAt      *time.Time  `json:"createdAt,omitempty"`
+	CreatedAtNEQ   *time.Time  `json:"createdAtNEQ,omitempty"`
+	CreatedAtIn    []time.Time `json:"createdAtIn,omitempty"`
+	CreatedAtNotIn []time.Time `json:"createdAtNotIn,omitempty"`
+	CreatedAtGT    *time.Time  `json:"createdAtGT,omitempty"`
+	CreatedAtGTE   *time.Time  `json:"createdAtGTE,omitempty"`
+	CreatedAtLT    *time.Time  `json:"createdAtLT,omitempty"`
+	CreatedAtLTE   *time.Time  `json:"createdAtLTE,omitempty"`
+
+	// "updated_at" field predicates.
+	UpdatedAt      *time.Time  `json:"updatedAt,omitempty"`
+	UpdatedAtNEQ   *time.Time  `json:"updatedAtNEQ,omitempty"`
+	UpdatedAtIn    []time.Time `json:"updatedAtIn,omitempty"`
+	UpdatedAtNotIn []time.Time `json:"updatedAtNotIn,omitempty"`
+	UpdatedAtGT    *time.Time  `json:"updatedAtGT,omitempty"`
+	UpdatedAtGTE   *time.Time  `json:"updatedAtGTE,omitempty"`
+	UpdatedAtLT    *time.Time  `json:"updatedAtLT,omitempty"`
+	UpdatedAtLTE   *time.Time  `json:"updatedAtLTE,omitempty"`
+
+	// "user_id" field predicates.
+	UserID      *int  `json:"userID,omitempty"`
+	UserIDNEQ   *int  `json:"userIDNEQ,omitempty"`
+	UserIDIn    []int `json:"userIDIn,omitempty"`
+	UserIDNotIn []int `json:"userIDNotIn,omitempty"`
+	UserIDGT    *int  `json:"userIDGT,omitempty"`
+	UserIDGTE   *int  `json:"userIDGTE,omitempty"`
+	UserIDLT    *int  `json:"userIDLT,omitempty"`
+	UserIDLTE   *int  `json:"userIDLTE,omitempty"`
+
+	// "target_type" field predicates.
+	TargetType             *string  `json:"targetType,omitempty"`
+	TargetTypeNEQ          *string  `json:"targetTypeNEQ,omitempty"`
+	TargetTypeIn           []string `json:"targetTypeIn,omitempty"`
+	TargetTypeNotIn        []string `json:"targetTypeNotIn,omitempty"`
+	TargetTypeGT           *string  `json:"targetTypeGT,omitempty"`
+	TargetTypeGTE          *string  `json:"targetTypeGTE,omitempty"`
+	TargetTypeLT           *string  `json:"targetTypeLT,omitempty"`
+	TargetTypeLTE          *string  `json:"targetTypeLTE,omitempty"`
+	TargetTypeContains     *string  `json:"targetTypeContains,omitempty"`
+	TargetTypeHasPrefix    *string  `json:"targetTypeHasPrefix,omitempty"`
+	TargetTypeHasSuffix    *string  `json:"targetTypeHasSuffix,omitempty"`
+	TargetTypeEqualFold    *string  `json:"targetTypeEqualFold,omitempty"`
+	TargetTypeContainsFold *string  `json:"targetTypeContainsFold,omitempty"`
+
+	// "target_id" field predicates.
+	TargetID      *int  `json:"targetID,omitempty"`
+	TargetIDNEQ   *int  `json:"targetIDNEQ,omitempty"`
+	TargetIDIn    []int `json:"targetIDIn,omitempty"`
+	TargetIDNotIn []int `json:"targetIDNotIn,omitempty"`
+	TargetIDGT    *int  `json:"targetIDGT,omitempty"`
+	TargetIDGTE   *int  `json:"targetIDGTE,omitempty"`
+	TargetIDLT    *int  `json:"targetIDLT,omitempty"`
+	TargetIDLTE   *int  `json:"targetIDLTE,omitempty"`
+
+	// "title" field predicates.
+	Title             *string  `json:"title,omitempty"`
+	TitleNEQ          *string  `json:"titleNEQ,omitempty"`
+	TitleIn           []string `json:"titleIn,omitempty"`
+	TitleNotIn        []string `json:"titleNotIn,omitempty"`
+	TitleGT           *string  `json:"titleGT,omitempty"`
+	TitleGTE          *string  `json:"titleGTE,omitempty"`
+	TitleLT           *string  `json:"titleLT,omitempty"`
+	TitleLTE          *string  `json:"titleLTE,omitempty"`
+	TitleContains     *string  `json:"titleContains,omitempty"`
+	TitleHasPrefix    *string  `json:"titleHasPrefix,omitempty"`
+	TitleHasSuffix    *string  `json:"titleHasSuffix,omitempty"`
+	TitleEqualFold    *string  `json:"titleEqualFold,omitempty"`
+	TitleContainsFold *string  `json:"titleContainsFold,omitempty"`
+}
+
+// AddPredicates adds custom predicates to the where input to be used during the filtering phase.
+func (i *ConversationWhereInput) AddPredicates(predicates ...predicate.Conversation) {
+	i.Predicates = append(i.Predicates, predicates...)
+}
+
+// Filter applies the ConversationWhereInput filter on the ConversationQuery builder.
+func (i *ConversationWhereInput) Filter(q *ConversationQuery) (*ConversationQuery, error) {
+	if i == nil {
+		return q, nil
+	}
+	p, err := i.P()
+	if err != nil {
+		if err == ErrEmptyConversationWhereInput {
+			return q, nil
+		}
+		return nil, err
+	}
+	return q.Where(p), nil
+}
+
+// ErrEmptyConversationWhereInput is returned in case the ConversationWhereInput is empty.
+var ErrEmptyConversationWhereInput = errors.New("ent: empty predicate ConversationWhereInput")
+
+// P returns a predicate for filtering conversations.
+// An error is returned if the input is empty or invalid.
+func (i *ConversationWhereInput) P() (predicate.Conversation, error) {
+	var predicates []predicate.Conversation
+	if i.Not != nil {
+		p, err := i.Not.P()
+		if err != nil {
+			return nil, fmt.Errorf("%w: field 'not'", err)
+		}
+		predicates = append(predicates, conversation.Not(p))
+	}
+	switch n := len(i.Or); {
+	case n == 1:
+		p, err := i.Or[0].P()
+		if err != nil {
+			return nil, fmt.Errorf("%w: field 'or'", err)
+		}
+		predicates = append(predicates, p)
+	case n > 1:
+		or := make([]predicate.Conversation, 0, n)
+		for _, w := range i.Or {
+			p, err := w.P()
+			if err != nil {
+				return nil, fmt.Errorf("%w: field 'or'", err)
+			}
+			or = append(or, p)
+		}
+		predicates = append(predicates, conversation.Or(or...))
+	}
+	switch n := len(i.And); {
+	case n == 1:
+		p, err := i.And[0].P()
+		if err != nil {
+			return nil, fmt.Errorf("%w: field 'and'", err)
+		}
+		predicates = append(predicates, p)
+	case n > 1:
+		and := make([]predicate.Conversation, 0, n)
+		for _, w := range i.And {
+			p, err := w.P()
+			if err != nil {
+				return nil, fmt.Errorf("%w: field 'and'", err)
+			}
+			and = append(and, p)
+		}
+		predicates = append(predicates, conversation.And(and...))
+	}
+	predicates = append(predicates, i.Predicates...)
+	if i.ID != nil {
+		predicates = append(predicates, conversation.IDEQ(*i.ID))
+	}
+	if i.IDNEQ != nil {
+		predicates = append(predicates, conversation.IDNEQ(*i.IDNEQ))
+	}
+	if len(i.IDIn) > 0 {
+		predicates = append(predicates, conversation.IDIn(i.IDIn...))
+	}
+	if len(i.IDNotIn) > 0 {
+		predicates = append(predicates, conversation.IDNotIn(i.IDNotIn...))
+	}
+	if i.IDGT != nil {
+		predicates = append(predicates, conversation.IDGT(*i.IDGT))
+	}
+	if i.IDGTE != nil {
+		predicates = append(predicates, conversation.IDGTE(*i.IDGTE))
+	}
+	if i.IDLT != nil {
+		predicates = append(predicates, conversation.IDLT(*i.IDLT))
+	}
+	if i.IDLTE != nil {
+		predicates = append(predicates, conversation.IDLTE(*i.IDLTE))
+	}
+	if i.CreatedAt != nil {
+		predicates = append(predicates, conversation.CreatedAtEQ(*i.CreatedAt))
+	}
+	if i.CreatedAtNEQ != nil {
+		predicates = append(predicates, conversation.CreatedAtNEQ(*i.CreatedAtNEQ))
+	}
+	if len(i.CreatedAtIn) > 0 {
+		predicates = append(predicates, conversation.CreatedAtIn(i.CreatedAtIn...))
+	}
+	if len(i.CreatedAtNotIn) > 0 {
+		predicates = append(predicates, conversation.CreatedAtNotIn(i.CreatedAtNotIn...))
+	}
+	if i.CreatedAtGT != nil {
+		predicates = append(predicates, conversation.CreatedAtGT(*i.CreatedAtGT))
+	}
+	if i.CreatedAtGTE != nil {
+		predicates = append(predicates, conversation.CreatedAtGTE(*i.CreatedAtGTE))
+	}
+	if i.CreatedAtLT != nil {
+		predicates = append(predicates, conversation.CreatedAtLT(*i.CreatedAtLT))
+	}
+	if i.CreatedAtLTE != nil {
+		predicates = append(predicates, conversation.CreatedAtLTE(*i.CreatedAtLTE))
+	}
+	if i.UpdatedAt != nil {
+		predicates = append(predicates, conversation.UpdatedAtEQ(*i.UpdatedAt))
+	}
+	if i.UpdatedAtNEQ != nil {
+		predicates = append(predicates, conversation.UpdatedAtNEQ(*i.UpdatedAtNEQ))
+	}
+	if len(i.UpdatedAtIn) > 0 {
+		predicates = append(predicates, conversation.UpdatedAtIn(i.UpdatedAtIn...))
+	}
+	if len(i.UpdatedAtNotIn) > 0 {
+		predicates = append(predicates, conversation.UpdatedAtNotIn(i.UpdatedAtNotIn...))
+	}
+	if i.UpdatedAtGT != nil {
+		predicates = append(predicates, conversation.UpdatedAtGT(*i.UpdatedAtGT))
+	}
+	if i.UpdatedAtGTE != nil {
+		predicates = append(predicates, conversation.UpdatedAtGTE(*i.UpdatedAtGTE))
+	}
+	if i.UpdatedAtLT != nil {
+		predicates = append(predicates, conversation.UpdatedAtLT(*i.UpdatedAtLT))
+	}
+	if i.UpdatedAtLTE != nil {
+		predicates = append(predicates, conversation.UpdatedAtLTE(*i.UpdatedAtLTE))
+	}
+	if i.UserID != nil {
+		predicates = append(predicates, conversation.UserIDEQ(*i.UserID))
+	}
+	if i.UserIDNEQ != nil {
+		predicates = append(predicates, conversation.UserIDNEQ(*i.UserIDNEQ))
+	}
+	if len(i.UserIDIn) > 0 {
+		predicates = append(predicates, conversation.UserIDIn(i.UserIDIn...))
+	}
+	if len(i.UserIDNotIn) > 0 {
+		predicates = append(predicates, conversation.UserIDNotIn(i.UserIDNotIn...))
+	}
+	if i.UserIDGT != nil {
+		predicates = append(predicates, conversation.UserIDGT(*i.UserIDGT))
+	}
+	if i.UserIDGTE != nil {
+		predicates = append(predicates, conversation.UserIDGTE(*i.UserIDGTE))
+	}
+	if i.UserIDLT != nil {
+		predicates = append(predicates, conversation.UserIDLT(*i.UserIDLT))
+	}
+	if i.UserIDLTE != nil {
+		predicates = append(predicates, conversation.UserIDLTE(*i.UserIDLTE))
+	}
+	if i.TargetType != nil {
+		predicates = append(predicates, conversation.TargetTypeEQ(*i.TargetType))
+	}
+	if i.TargetTypeNEQ != nil {
+		predicates = append(predicates, conversation.TargetTypeNEQ(*i.TargetTypeNEQ))
+	}
+	if len(i.TargetTypeIn) > 0 {
+		predicates = append(predicates, conversation.TargetTypeIn(i.TargetTypeIn...))
+	}
+	if len(i.TargetTypeNotIn) > 0 {
+		predicates = append(predicates, conversation.TargetTypeNotIn(i.TargetTypeNotIn...))
+	}
+	if i.TargetTypeGT != nil {
+		predicates = append(predicates, conversation.TargetTypeGT(*i.TargetTypeGT))
+	}
+	if i.TargetTypeGTE != nil {
+		predicates = append(predicates, conversation.TargetTypeGTE(*i.TargetTypeGTE))
+	}
+	if i.TargetTypeLT != nil {
+		predicates = append(predicates, conversation.TargetTypeLT(*i.TargetTypeLT))
+	}
+	if i.TargetTypeLTE != nil {
+		predicates = append(predicates, conversation.TargetTypeLTE(*i.TargetTypeLTE))
+	}
+	if i.TargetTypeContains != nil {
+		predicates = append(predicates, conversation.TargetTypeContains(*i.TargetTypeContains))
+	}
+	if i.TargetTypeHasPrefix != nil {
+		predicates = append(predicates, conversation.TargetTypeHasPrefix(*i.TargetTypeHasPrefix))
+	}
+	if i.TargetTypeHasSuffix != nil {
+		predicates = append(predicates, conversation.TargetTypeHasSuffix(*i.TargetTypeHasSuffix))
+	}
+	if i.TargetTypeEqualFold != nil {
+		predicates = append(predicates, conversation.TargetTypeEqualFold(*i.TargetTypeEqualFold))
+	}
+	if i.TargetTypeContainsFold != nil {
+		predicates = append(predicates, conversation.TargetTypeContainsFold(*i.TargetTypeContainsFold))
+	}
+	if i.TargetID != nil {
+		predicates = append(predicates, conversation.TargetIDEQ(*i.TargetID))
+	}
+	if i.TargetIDNEQ != nil {
+		predicates = append(predicates, conversation.TargetIDNEQ(*i.TargetIDNEQ))
+	}
+	if len(i.TargetIDIn) > 0 {
+		predicates = append(predicates, conversation.TargetIDIn(i.TargetIDIn...))
+	}
+	if len(i.TargetIDNotIn) > 0 {
+		predicates = append(predicates, conversation.TargetIDNotIn(i.TargetIDNotIn...))
+	}
+	if i.TargetIDGT != nil {
+		predicates = append(predicates, conversation.TargetIDGT(*i.TargetIDGT))
+	}
+	if i.TargetIDGTE != nil {
+		predicates = append(predicates, conversation.TargetIDGTE(*i.TargetIDGTE))
+	}
+	if i.TargetIDLT != nil {
+		predicates = append(predicates, conversation.TargetIDLT(*i.TargetIDLT))
+	}
+	if i.TargetIDLTE != nil {
+		predicates = append(predicates, conversation.TargetIDLTE(*i.TargetIDLTE))
+	}
+	if i.Title != nil {
+		predicates = append(predicates, conversation.TitleEQ(*i.Title))
+	}
+	if i.TitleNEQ != nil {
+		predicates = append(predicates, conversation.TitleNEQ(*i.TitleNEQ))
+	}
+	if len(i.TitleIn) > 0 {
+		predicates = append(predicates, conversation.TitleIn(i.TitleIn...))
+	}
+	if len(i.TitleNotIn) > 0 {
+		predicates = append(predicates, conversation.TitleNotIn(i.TitleNotIn...))
+	}
+	if i.TitleGT != nil {
+		predicates = append(predicates, conversation.TitleGT(*i.TitleGT))
+	}
+	if i.TitleGTE != nil {
+		predicates = append(predicates, conversation.TitleGTE(*i.TitleGTE))
+	}
+	if i.TitleLT != nil {
+		predicates = append(predicates, conversation.TitleLT(*i.TitleLT))
+	}
+	if i.TitleLTE != nil {
+		predicates = append(predicates, conversation.TitleLTE(*i.TitleLTE))
+	}
+	if i.TitleContains != nil {
+		predicates = append(predicates, conversation.TitleContains(*i.TitleContains))
+	}
+	if i.TitleHasPrefix != nil {
+		predicates = append(predicates, conversation.TitleHasPrefix(*i.TitleHasPrefix))
+	}
+	if i.TitleHasSuffix != nil {
+		predicates = append(predicates, conversation.TitleHasSuffix(*i.TitleHasSuffix))
+	}
+	if i.TitleEqualFold != nil {
+		predicates = append(predicates, conversation.TitleEqualFold(*i.TitleEqualFold))
+	}
+	if i.TitleContainsFold != nil {
+		predicates = append(predicates, conversation.TitleContainsFold(*i.TitleContainsFold))
+	}
+
+	switch len(predicates) {
+	case 0:
+		return nil, ErrEmptyConversationWhereInput
+	case 1:
+		return predicates[0], nil
+	default:
+		return conversation.And(predicates...), nil
+	}
+}
+
 // DataStorageWhereInput represents a where input for filtering DataStorage queries.
 type DataStorageWhereInput struct {
 	Predicates []predicate.DataStorage  `json:"-"`
@@ -3216,6 +3590,374 @@ func (i *DataStorageWhereInput) P() (predicate.DataStorage, error) {
 		return predicates[0], nil
 	default:
 		return datastorage.And(predicates...), nil
+	}
+}
+
+// MessageWhereInput represents a where input for filtering Message queries.
+type MessageWhereInput struct {
+	Predicates []predicate.Message  `json:"-"`
+	Not        *MessageWhereInput   `json:"not,omitempty"`
+	Or         []*MessageWhereInput `json:"or,omitempty"`
+	And        []*MessageWhereInput `json:"and,omitempty"`
+
+	// "id" field predicates.
+	ID      *int  `json:"id,omitempty"`
+	IDNEQ   *int  `json:"idNEQ,omitempty"`
+	IDIn    []int `json:"idIn,omitempty"`
+	IDNotIn []int `json:"idNotIn,omitempty"`
+	IDGT    *int  `json:"idGT,omitempty"`
+	IDGTE   *int  `json:"idGTE,omitempty"`
+	IDLT    *int  `json:"idLT,omitempty"`
+	IDLTE   *int  `json:"idLTE,omitempty"`
+
+	// "created_at" field predicates.
+	CreatedAt      *time.Time  `json:"createdAt,omitempty"`
+	CreatedAtNEQ   *time.Time  `json:"createdAtNEQ,omitempty"`
+	CreatedAtIn    []time.Time `json:"createdAtIn,omitempty"`
+	CreatedAtNotIn []time.Time `json:"createdAtNotIn,omitempty"`
+	CreatedAtGT    *time.Time  `json:"createdAtGT,omitempty"`
+	CreatedAtGTE   *time.Time  `json:"createdAtGTE,omitempty"`
+	CreatedAtLT    *time.Time  `json:"createdAtLT,omitempty"`
+	CreatedAtLTE   *time.Time  `json:"createdAtLTE,omitempty"`
+
+	// "updated_at" field predicates.
+	UpdatedAt      *time.Time  `json:"updatedAt,omitempty"`
+	UpdatedAtNEQ   *time.Time  `json:"updatedAtNEQ,omitempty"`
+	UpdatedAtIn    []time.Time `json:"updatedAtIn,omitempty"`
+	UpdatedAtNotIn []time.Time `json:"updatedAtNotIn,omitempty"`
+	UpdatedAtGT    *time.Time  `json:"updatedAtGT,omitempty"`
+	UpdatedAtGTE   *time.Time  `json:"updatedAtGTE,omitempty"`
+	UpdatedAtLT    *time.Time  `json:"updatedAtLT,omitempty"`
+	UpdatedAtLTE   *time.Time  `json:"updatedAtLTE,omitempty"`
+
+	// "conversation_id" field predicates.
+	ConversationID      *int  `json:"conversationID,omitempty"`
+	ConversationIDNEQ   *int  `json:"conversationIDNEQ,omitempty"`
+	ConversationIDIn    []int `json:"conversationIDIn,omitempty"`
+	ConversationIDNotIn []int `json:"conversationIDNotIn,omitempty"`
+	ConversationIDGT    *int  `json:"conversationIDGT,omitempty"`
+	ConversationIDGTE   *int  `json:"conversationIDGTE,omitempty"`
+	ConversationIDLT    *int  `json:"conversationIDLT,omitempty"`
+	ConversationIDLTE   *int  `json:"conversationIDLTE,omitempty"`
+
+	// "role" field predicates.
+	Role             *string  `json:"role,omitempty"`
+	RoleNEQ          *string  `json:"roleNEQ,omitempty"`
+	RoleIn           []string `json:"roleIn,omitempty"`
+	RoleNotIn        []string `json:"roleNotIn,omitempty"`
+	RoleGT           *string  `json:"roleGT,omitempty"`
+	RoleGTE          *string  `json:"roleGTE,omitempty"`
+	RoleLT           *string  `json:"roleLT,omitempty"`
+	RoleLTE          *string  `json:"roleLTE,omitempty"`
+	RoleContains     *string  `json:"roleContains,omitempty"`
+	RoleHasPrefix    *string  `json:"roleHasPrefix,omitempty"`
+	RoleHasSuffix    *string  `json:"roleHasSuffix,omitempty"`
+	RoleEqualFold    *string  `json:"roleEqualFold,omitempty"`
+	RoleContainsFold *string  `json:"roleContainsFold,omitempty"`
+
+	// "content" field predicates.
+	Content             *string  `json:"content,omitempty"`
+	ContentNEQ          *string  `json:"contentNEQ,omitempty"`
+	ContentIn           []string `json:"contentIn,omitempty"`
+	ContentNotIn        []string `json:"contentNotIn,omitempty"`
+	ContentGT           *string  `json:"contentGT,omitempty"`
+	ContentGTE          *string  `json:"contentGTE,omitempty"`
+	ContentLT           *string  `json:"contentLT,omitempty"`
+	ContentLTE          *string  `json:"contentLTE,omitempty"`
+	ContentContains     *string  `json:"contentContains,omitempty"`
+	ContentHasPrefix    *string  `json:"contentHasPrefix,omitempty"`
+	ContentHasSuffix    *string  `json:"contentHasSuffix,omitempty"`
+	ContentEqualFold    *string  `json:"contentEqualFold,omitempty"`
+	ContentContainsFold *string  `json:"contentContainsFold,omitempty"`
+
+	// "token_usage" field predicates.
+	TokenUsage      *int  `json:"tokenUsage,omitempty"`
+	TokenUsageNEQ   *int  `json:"tokenUsageNEQ,omitempty"`
+	TokenUsageIn    []int `json:"tokenUsageIn,omitempty"`
+	TokenUsageNotIn []int `json:"tokenUsageNotIn,omitempty"`
+	TokenUsageGT    *int  `json:"tokenUsageGT,omitempty"`
+	TokenUsageGTE   *int  `json:"tokenUsageGTE,omitempty"`
+	TokenUsageLT    *int  `json:"tokenUsageLT,omitempty"`
+	TokenUsageLTE   *int  `json:"tokenUsageLTE,omitempty"`
+}
+
+// AddPredicates adds custom predicates to the where input to be used during the filtering phase.
+func (i *MessageWhereInput) AddPredicates(predicates ...predicate.Message) {
+	i.Predicates = append(i.Predicates, predicates...)
+}
+
+// Filter applies the MessageWhereInput filter on the MessageQuery builder.
+func (i *MessageWhereInput) Filter(q *MessageQuery) (*MessageQuery, error) {
+	if i == nil {
+		return q, nil
+	}
+	p, err := i.P()
+	if err != nil {
+		if err == ErrEmptyMessageWhereInput {
+			return q, nil
+		}
+		return nil, err
+	}
+	return q.Where(p), nil
+}
+
+// ErrEmptyMessageWhereInput is returned in case the MessageWhereInput is empty.
+var ErrEmptyMessageWhereInput = errors.New("ent: empty predicate MessageWhereInput")
+
+// P returns a predicate for filtering messages.
+// An error is returned if the input is empty or invalid.
+func (i *MessageWhereInput) P() (predicate.Message, error) {
+	var predicates []predicate.Message
+	if i.Not != nil {
+		p, err := i.Not.P()
+		if err != nil {
+			return nil, fmt.Errorf("%w: field 'not'", err)
+		}
+		predicates = append(predicates, message.Not(p))
+	}
+	switch n := len(i.Or); {
+	case n == 1:
+		p, err := i.Or[0].P()
+		if err != nil {
+			return nil, fmt.Errorf("%w: field 'or'", err)
+		}
+		predicates = append(predicates, p)
+	case n > 1:
+		or := make([]predicate.Message, 0, n)
+		for _, w := range i.Or {
+			p, err := w.P()
+			if err != nil {
+				return nil, fmt.Errorf("%w: field 'or'", err)
+			}
+			or = append(or, p)
+		}
+		predicates = append(predicates, message.Or(or...))
+	}
+	switch n := len(i.And); {
+	case n == 1:
+		p, err := i.And[0].P()
+		if err != nil {
+			return nil, fmt.Errorf("%w: field 'and'", err)
+		}
+		predicates = append(predicates, p)
+	case n > 1:
+		and := make([]predicate.Message, 0, n)
+		for _, w := range i.And {
+			p, err := w.P()
+			if err != nil {
+				return nil, fmt.Errorf("%w: field 'and'", err)
+			}
+			and = append(and, p)
+		}
+		predicates = append(predicates, message.And(and...))
+	}
+	predicates = append(predicates, i.Predicates...)
+	if i.ID != nil {
+		predicates = append(predicates, message.IDEQ(*i.ID))
+	}
+	if i.IDNEQ != nil {
+		predicates = append(predicates, message.IDNEQ(*i.IDNEQ))
+	}
+	if len(i.IDIn) > 0 {
+		predicates = append(predicates, message.IDIn(i.IDIn...))
+	}
+	if len(i.IDNotIn) > 0 {
+		predicates = append(predicates, message.IDNotIn(i.IDNotIn...))
+	}
+	if i.IDGT != nil {
+		predicates = append(predicates, message.IDGT(*i.IDGT))
+	}
+	if i.IDGTE != nil {
+		predicates = append(predicates, message.IDGTE(*i.IDGTE))
+	}
+	if i.IDLT != nil {
+		predicates = append(predicates, message.IDLT(*i.IDLT))
+	}
+	if i.IDLTE != nil {
+		predicates = append(predicates, message.IDLTE(*i.IDLTE))
+	}
+	if i.CreatedAt != nil {
+		predicates = append(predicates, message.CreatedAtEQ(*i.CreatedAt))
+	}
+	if i.CreatedAtNEQ != nil {
+		predicates = append(predicates, message.CreatedAtNEQ(*i.CreatedAtNEQ))
+	}
+	if len(i.CreatedAtIn) > 0 {
+		predicates = append(predicates, message.CreatedAtIn(i.CreatedAtIn...))
+	}
+	if len(i.CreatedAtNotIn) > 0 {
+		predicates = append(predicates, message.CreatedAtNotIn(i.CreatedAtNotIn...))
+	}
+	if i.CreatedAtGT != nil {
+		predicates = append(predicates, message.CreatedAtGT(*i.CreatedAtGT))
+	}
+	if i.CreatedAtGTE != nil {
+		predicates = append(predicates, message.CreatedAtGTE(*i.CreatedAtGTE))
+	}
+	if i.CreatedAtLT != nil {
+		predicates = append(predicates, message.CreatedAtLT(*i.CreatedAtLT))
+	}
+	if i.CreatedAtLTE != nil {
+		predicates = append(predicates, message.CreatedAtLTE(*i.CreatedAtLTE))
+	}
+	if i.UpdatedAt != nil {
+		predicates = append(predicates, message.UpdatedAtEQ(*i.UpdatedAt))
+	}
+	if i.UpdatedAtNEQ != nil {
+		predicates = append(predicates, message.UpdatedAtNEQ(*i.UpdatedAtNEQ))
+	}
+	if len(i.UpdatedAtIn) > 0 {
+		predicates = append(predicates, message.UpdatedAtIn(i.UpdatedAtIn...))
+	}
+	if len(i.UpdatedAtNotIn) > 0 {
+		predicates = append(predicates, message.UpdatedAtNotIn(i.UpdatedAtNotIn...))
+	}
+	if i.UpdatedAtGT != nil {
+		predicates = append(predicates, message.UpdatedAtGT(*i.UpdatedAtGT))
+	}
+	if i.UpdatedAtGTE != nil {
+		predicates = append(predicates, message.UpdatedAtGTE(*i.UpdatedAtGTE))
+	}
+	if i.UpdatedAtLT != nil {
+		predicates = append(predicates, message.UpdatedAtLT(*i.UpdatedAtLT))
+	}
+	if i.UpdatedAtLTE != nil {
+		predicates = append(predicates, message.UpdatedAtLTE(*i.UpdatedAtLTE))
+	}
+	if i.ConversationID != nil {
+		predicates = append(predicates, message.ConversationIDEQ(*i.ConversationID))
+	}
+	if i.ConversationIDNEQ != nil {
+		predicates = append(predicates, message.ConversationIDNEQ(*i.ConversationIDNEQ))
+	}
+	if len(i.ConversationIDIn) > 0 {
+		predicates = append(predicates, message.ConversationIDIn(i.ConversationIDIn...))
+	}
+	if len(i.ConversationIDNotIn) > 0 {
+		predicates = append(predicates, message.ConversationIDNotIn(i.ConversationIDNotIn...))
+	}
+	if i.ConversationIDGT != nil {
+		predicates = append(predicates, message.ConversationIDGT(*i.ConversationIDGT))
+	}
+	if i.ConversationIDGTE != nil {
+		predicates = append(predicates, message.ConversationIDGTE(*i.ConversationIDGTE))
+	}
+	if i.ConversationIDLT != nil {
+		predicates = append(predicates, message.ConversationIDLT(*i.ConversationIDLT))
+	}
+	if i.ConversationIDLTE != nil {
+		predicates = append(predicates, message.ConversationIDLTE(*i.ConversationIDLTE))
+	}
+	if i.Role != nil {
+		predicates = append(predicates, message.RoleEQ(*i.Role))
+	}
+	if i.RoleNEQ != nil {
+		predicates = append(predicates, message.RoleNEQ(*i.RoleNEQ))
+	}
+	if len(i.RoleIn) > 0 {
+		predicates = append(predicates, message.RoleIn(i.RoleIn...))
+	}
+	if len(i.RoleNotIn) > 0 {
+		predicates = append(predicates, message.RoleNotIn(i.RoleNotIn...))
+	}
+	if i.RoleGT != nil {
+		predicates = append(predicates, message.RoleGT(*i.RoleGT))
+	}
+	if i.RoleGTE != nil {
+		predicates = append(predicates, message.RoleGTE(*i.RoleGTE))
+	}
+	if i.RoleLT != nil {
+		predicates = append(predicates, message.RoleLT(*i.RoleLT))
+	}
+	if i.RoleLTE != nil {
+		predicates = append(predicates, message.RoleLTE(*i.RoleLTE))
+	}
+	if i.RoleContains != nil {
+		predicates = append(predicates, message.RoleContains(*i.RoleContains))
+	}
+	if i.RoleHasPrefix != nil {
+		predicates = append(predicates, message.RoleHasPrefix(*i.RoleHasPrefix))
+	}
+	if i.RoleHasSuffix != nil {
+		predicates = append(predicates, message.RoleHasSuffix(*i.RoleHasSuffix))
+	}
+	if i.RoleEqualFold != nil {
+		predicates = append(predicates, message.RoleEqualFold(*i.RoleEqualFold))
+	}
+	if i.RoleContainsFold != nil {
+		predicates = append(predicates, message.RoleContainsFold(*i.RoleContainsFold))
+	}
+	if i.Content != nil {
+		predicates = append(predicates, message.ContentEQ(*i.Content))
+	}
+	if i.ContentNEQ != nil {
+		predicates = append(predicates, message.ContentNEQ(*i.ContentNEQ))
+	}
+	if len(i.ContentIn) > 0 {
+		predicates = append(predicates, message.ContentIn(i.ContentIn...))
+	}
+	if len(i.ContentNotIn) > 0 {
+		predicates = append(predicates, message.ContentNotIn(i.ContentNotIn...))
+	}
+	if i.ContentGT != nil {
+		predicates = append(predicates, message.ContentGT(*i.ContentGT))
+	}
+	if i.ContentGTE != nil {
+		predicates = append(predicates, message.ContentGTE(*i.ContentGTE))
+	}
+	if i.ContentLT != nil {
+		predicates = append(predicates, message.ContentLT(*i.ContentLT))
+	}
+	if i.ContentLTE != nil {
+		predicates = append(predicates, message.ContentLTE(*i.ContentLTE))
+	}
+	if i.ContentContains != nil {
+		predicates = append(predicates, message.ContentContains(*i.ContentContains))
+	}
+	if i.ContentHasPrefix != nil {
+		predicates = append(predicates, message.ContentHasPrefix(*i.ContentHasPrefix))
+	}
+	if i.ContentHasSuffix != nil {
+		predicates = append(predicates, message.ContentHasSuffix(*i.ContentHasSuffix))
+	}
+	if i.ContentEqualFold != nil {
+		predicates = append(predicates, message.ContentEqualFold(*i.ContentEqualFold))
+	}
+	if i.ContentContainsFold != nil {
+		predicates = append(predicates, message.ContentContainsFold(*i.ContentContainsFold))
+	}
+	if i.TokenUsage != nil {
+		predicates = append(predicates, message.TokenUsageEQ(*i.TokenUsage))
+	}
+	if i.TokenUsageNEQ != nil {
+		predicates = append(predicates, message.TokenUsageNEQ(*i.TokenUsageNEQ))
+	}
+	if len(i.TokenUsageIn) > 0 {
+		predicates = append(predicates, message.TokenUsageIn(i.TokenUsageIn...))
+	}
+	if len(i.TokenUsageNotIn) > 0 {
+		predicates = append(predicates, message.TokenUsageNotIn(i.TokenUsageNotIn...))
+	}
+	if i.TokenUsageGT != nil {
+		predicates = append(predicates, message.TokenUsageGT(*i.TokenUsageGT))
+	}
+	if i.TokenUsageGTE != nil {
+		predicates = append(predicates, message.TokenUsageGTE(*i.TokenUsageGTE))
+	}
+	if i.TokenUsageLT != nil {
+		predicates = append(predicates, message.TokenUsageLT(*i.TokenUsageLT))
+	}
+	if i.TokenUsageLTE != nil {
+		predicates = append(predicates, message.TokenUsageLTE(*i.TokenUsageLTE))
+	}
+
+	switch len(predicates) {
+	case 0:
+		return nil, ErrEmptyMessageWhereInput
+	case 1:
+		return predicates[0], nil
+	default:
+		return message.And(predicates...), nil
 	}
 }
 
@@ -8271,6 +9013,1234 @@ func (i *RoleWhereInput) P() (predicate.Role, error) {
 	}
 }
 
+// SharerApplicationWhereInput represents a where input for filtering SharerApplication queries.
+type SharerApplicationWhereInput struct {
+	Predicates []predicate.SharerApplication  `json:"-"`
+	Not        *SharerApplicationWhereInput   `json:"not,omitempty"`
+	Or         []*SharerApplicationWhereInput `json:"or,omitempty"`
+	And        []*SharerApplicationWhereInput `json:"and,omitempty"`
+
+	// "id" field predicates.
+	ID      *int  `json:"id,omitempty"`
+	IDNEQ   *int  `json:"idNEQ,omitempty"`
+	IDIn    []int `json:"idIn,omitempty"`
+	IDNotIn []int `json:"idNotIn,omitempty"`
+	IDGT    *int  `json:"idGT,omitempty"`
+	IDGTE   *int  `json:"idGTE,omitempty"`
+	IDLT    *int  `json:"idLT,omitempty"`
+	IDLTE   *int  `json:"idLTE,omitempty"`
+
+	// "created_at" field predicates.
+	CreatedAt      *time.Time  `json:"createdAt,omitempty"`
+	CreatedAtNEQ   *time.Time  `json:"createdAtNEQ,omitempty"`
+	CreatedAtIn    []time.Time `json:"createdAtIn,omitempty"`
+	CreatedAtNotIn []time.Time `json:"createdAtNotIn,omitempty"`
+	CreatedAtGT    *time.Time  `json:"createdAtGT,omitempty"`
+	CreatedAtGTE   *time.Time  `json:"createdAtGTE,omitempty"`
+	CreatedAtLT    *time.Time  `json:"createdAtLT,omitempty"`
+	CreatedAtLTE   *time.Time  `json:"createdAtLTE,omitempty"`
+
+	// "updated_at" field predicates.
+	UpdatedAt      *time.Time  `json:"updatedAt,omitempty"`
+	UpdatedAtNEQ   *time.Time  `json:"updatedAtNEQ,omitempty"`
+	UpdatedAtIn    []time.Time `json:"updatedAtIn,omitempty"`
+	UpdatedAtNotIn []time.Time `json:"updatedAtNotIn,omitempty"`
+	UpdatedAtGT    *time.Time  `json:"updatedAtGT,omitempty"`
+	UpdatedAtGTE   *time.Time  `json:"updatedAtGTE,omitempty"`
+	UpdatedAtLT    *time.Time  `json:"updatedAtLT,omitempty"`
+	UpdatedAtLTE   *time.Time  `json:"updatedAtLTE,omitempty"`
+
+	// "user_id" field predicates.
+	UserID       *int  `json:"userID,omitempty"`
+	UserIDNEQ    *int  `json:"userIDNEQ,omitempty"`
+	UserIDIn     []int `json:"userIDIn,omitempty"`
+	UserIDNotIn  []int `json:"userIDNotIn,omitempty"`
+	UserIDGT     *int  `json:"userIDGT,omitempty"`
+	UserIDGTE    *int  `json:"userIDGTE,omitempty"`
+	UserIDLT     *int  `json:"userIDLT,omitempty"`
+	UserIDLTE    *int  `json:"userIDLTE,omitempty"`
+	UserIDIsNil  bool  `json:"userIDIsNil,omitempty"`
+	UserIDNotNil bool  `json:"userIDNotNil,omitempty"`
+
+	// "email" field predicates.
+	Email             *string  `json:"email,omitempty"`
+	EmailNEQ          *string  `json:"emailNEQ,omitempty"`
+	EmailIn           []string `json:"emailIn,omitempty"`
+	EmailNotIn        []string `json:"emailNotIn,omitempty"`
+	EmailGT           *string  `json:"emailGT,omitempty"`
+	EmailGTE          *string  `json:"emailGTE,omitempty"`
+	EmailLT           *string  `json:"emailLT,omitempty"`
+	EmailLTE          *string  `json:"emailLTE,omitempty"`
+	EmailContains     *string  `json:"emailContains,omitempty"`
+	EmailHasPrefix    *string  `json:"emailHasPrefix,omitempty"`
+	EmailHasSuffix    *string  `json:"emailHasSuffix,omitempty"`
+	EmailEqualFold    *string  `json:"emailEqualFold,omitempty"`
+	EmailContainsFold *string  `json:"emailContainsFold,omitempty"`
+
+	// "telegram" field predicates.
+	Telegram             *string  `json:"telegram,omitempty"`
+	TelegramNEQ          *string  `json:"telegramNEQ,omitempty"`
+	TelegramIn           []string `json:"telegramIn,omitempty"`
+	TelegramNotIn        []string `json:"telegramNotIn,omitempty"`
+	TelegramGT           *string  `json:"telegramGT,omitempty"`
+	TelegramGTE          *string  `json:"telegramGTE,omitempty"`
+	TelegramLT           *string  `json:"telegramLT,omitempty"`
+	TelegramLTE          *string  `json:"telegramLTE,omitempty"`
+	TelegramContains     *string  `json:"telegramContains,omitempty"`
+	TelegramHasPrefix    *string  `json:"telegramHasPrefix,omitempty"`
+	TelegramHasSuffix    *string  `json:"telegramHasSuffix,omitempty"`
+	TelegramIsNil        bool     `json:"telegramIsNil,omitempty"`
+	TelegramNotNil       bool     `json:"telegramNotNil,omitempty"`
+	TelegramEqualFold    *string  `json:"telegramEqualFold,omitempty"`
+	TelegramContainsFold *string  `json:"telegramContainsFold,omitempty"`
+
+	// "wechat" field predicates.
+	Wechat             *string  `json:"wechat,omitempty"`
+	WechatNEQ          *string  `json:"wechatNEQ,omitempty"`
+	WechatIn           []string `json:"wechatIn,omitempty"`
+	WechatNotIn        []string `json:"wechatNotIn,omitempty"`
+	WechatGT           *string  `json:"wechatGT,omitempty"`
+	WechatGTE          *string  `json:"wechatGTE,omitempty"`
+	WechatLT           *string  `json:"wechatLT,omitempty"`
+	WechatLTE          *string  `json:"wechatLTE,omitempty"`
+	WechatContains     *string  `json:"wechatContains,omitempty"`
+	WechatHasPrefix    *string  `json:"wechatHasPrefix,omitempty"`
+	WechatHasSuffix    *string  `json:"wechatHasSuffix,omitempty"`
+	WechatIsNil        bool     `json:"wechatIsNil,omitempty"`
+	WechatNotNil       bool     `json:"wechatNotNil,omitempty"`
+	WechatEqualFold    *string  `json:"wechatEqualFold,omitempty"`
+	WechatContainsFold *string  `json:"wechatContainsFold,omitempty"`
+
+	// "phone" field predicates.
+	Phone             *string  `json:"phone,omitempty"`
+	PhoneNEQ          *string  `json:"phoneNEQ,omitempty"`
+	PhoneIn           []string `json:"phoneIn,omitempty"`
+	PhoneNotIn        []string `json:"phoneNotIn,omitempty"`
+	PhoneGT           *string  `json:"phoneGT,omitempty"`
+	PhoneGTE          *string  `json:"phoneGTE,omitempty"`
+	PhoneLT           *string  `json:"phoneLT,omitempty"`
+	PhoneLTE          *string  `json:"phoneLTE,omitempty"`
+	PhoneContains     *string  `json:"phoneContains,omitempty"`
+	PhoneHasPrefix    *string  `json:"phoneHasPrefix,omitempty"`
+	PhoneHasSuffix    *string  `json:"phoneHasSuffix,omitempty"`
+	PhoneIsNil        bool     `json:"phoneIsNil,omitempty"`
+	PhoneNotNil       bool     `json:"phoneNotNil,omitempty"`
+	PhoneEqualFold    *string  `json:"phoneEqualFold,omitempty"`
+	PhoneContainsFold *string  `json:"phoneContainsFold,omitempty"`
+
+	// "bio" field predicates.
+	Bio             *string  `json:"bio,omitempty"`
+	BioNEQ          *string  `json:"bioNEQ,omitempty"`
+	BioIn           []string `json:"bioIn,omitempty"`
+	BioNotIn        []string `json:"bioNotIn,omitempty"`
+	BioGT           *string  `json:"bioGT,omitempty"`
+	BioGTE          *string  `json:"bioGTE,omitempty"`
+	BioLT           *string  `json:"bioLT,omitempty"`
+	BioLTE          *string  `json:"bioLTE,omitempty"`
+	BioContains     *string  `json:"bioContains,omitempty"`
+	BioHasPrefix    *string  `json:"bioHasPrefix,omitempty"`
+	BioHasSuffix    *string  `json:"bioHasSuffix,omitempty"`
+	BioIsNil        bool     `json:"bioIsNil,omitempty"`
+	BioNotNil       bool     `json:"bioNotNil,omitempty"`
+	BioEqualFold    *string  `json:"bioEqualFold,omitempty"`
+	BioContainsFold *string  `json:"bioContainsFold,omitempty"`
+
+	// "motivation" field predicates.
+	Motivation             *string  `json:"motivation,omitempty"`
+	MotivationNEQ          *string  `json:"motivationNEQ,omitempty"`
+	MotivationIn           []string `json:"motivationIn,omitempty"`
+	MotivationNotIn        []string `json:"motivationNotIn,omitempty"`
+	MotivationGT           *string  `json:"motivationGT,omitempty"`
+	MotivationGTE          *string  `json:"motivationGTE,omitempty"`
+	MotivationLT           *string  `json:"motivationLT,omitempty"`
+	MotivationLTE          *string  `json:"motivationLTE,omitempty"`
+	MotivationContains     *string  `json:"motivationContains,omitempty"`
+	MotivationHasPrefix    *string  `json:"motivationHasPrefix,omitempty"`
+	MotivationHasSuffix    *string  `json:"motivationHasSuffix,omitempty"`
+	MotivationEqualFold    *string  `json:"motivationEqualFold,omitempty"`
+	MotivationContainsFold *string  `json:"motivationContainsFold,omitempty"`
+
+	// "status" field predicates.
+	Status      *sharerapplication.Status  `json:"status,omitempty"`
+	StatusNEQ   *sharerapplication.Status  `json:"statusNEQ,omitempty"`
+	StatusIn    []sharerapplication.Status `json:"statusIn,omitempty"`
+	StatusNotIn []sharerapplication.Status `json:"statusNotIn,omitempty"`
+}
+
+// AddPredicates adds custom predicates to the where input to be used during the filtering phase.
+func (i *SharerApplicationWhereInput) AddPredicates(predicates ...predicate.SharerApplication) {
+	i.Predicates = append(i.Predicates, predicates...)
+}
+
+// Filter applies the SharerApplicationWhereInput filter on the SharerApplicationQuery builder.
+func (i *SharerApplicationWhereInput) Filter(q *SharerApplicationQuery) (*SharerApplicationQuery, error) {
+	if i == nil {
+		return q, nil
+	}
+	p, err := i.P()
+	if err != nil {
+		if err == ErrEmptySharerApplicationWhereInput {
+			return q, nil
+		}
+		return nil, err
+	}
+	return q.Where(p), nil
+}
+
+// ErrEmptySharerApplicationWhereInput is returned in case the SharerApplicationWhereInput is empty.
+var ErrEmptySharerApplicationWhereInput = errors.New("ent: empty predicate SharerApplicationWhereInput")
+
+// P returns a predicate for filtering sharerapplications.
+// An error is returned if the input is empty or invalid.
+func (i *SharerApplicationWhereInput) P() (predicate.SharerApplication, error) {
+	var predicates []predicate.SharerApplication
+	if i.Not != nil {
+		p, err := i.Not.P()
+		if err != nil {
+			return nil, fmt.Errorf("%w: field 'not'", err)
+		}
+		predicates = append(predicates, sharerapplication.Not(p))
+	}
+	switch n := len(i.Or); {
+	case n == 1:
+		p, err := i.Or[0].P()
+		if err != nil {
+			return nil, fmt.Errorf("%w: field 'or'", err)
+		}
+		predicates = append(predicates, p)
+	case n > 1:
+		or := make([]predicate.SharerApplication, 0, n)
+		for _, w := range i.Or {
+			p, err := w.P()
+			if err != nil {
+				return nil, fmt.Errorf("%w: field 'or'", err)
+			}
+			or = append(or, p)
+		}
+		predicates = append(predicates, sharerapplication.Or(or...))
+	}
+	switch n := len(i.And); {
+	case n == 1:
+		p, err := i.And[0].P()
+		if err != nil {
+			return nil, fmt.Errorf("%w: field 'and'", err)
+		}
+		predicates = append(predicates, p)
+	case n > 1:
+		and := make([]predicate.SharerApplication, 0, n)
+		for _, w := range i.And {
+			p, err := w.P()
+			if err != nil {
+				return nil, fmt.Errorf("%w: field 'and'", err)
+			}
+			and = append(and, p)
+		}
+		predicates = append(predicates, sharerapplication.And(and...))
+	}
+	predicates = append(predicates, i.Predicates...)
+	if i.ID != nil {
+		predicates = append(predicates, sharerapplication.IDEQ(*i.ID))
+	}
+	if i.IDNEQ != nil {
+		predicates = append(predicates, sharerapplication.IDNEQ(*i.IDNEQ))
+	}
+	if len(i.IDIn) > 0 {
+		predicates = append(predicates, sharerapplication.IDIn(i.IDIn...))
+	}
+	if len(i.IDNotIn) > 0 {
+		predicates = append(predicates, sharerapplication.IDNotIn(i.IDNotIn...))
+	}
+	if i.IDGT != nil {
+		predicates = append(predicates, sharerapplication.IDGT(*i.IDGT))
+	}
+	if i.IDGTE != nil {
+		predicates = append(predicates, sharerapplication.IDGTE(*i.IDGTE))
+	}
+	if i.IDLT != nil {
+		predicates = append(predicates, sharerapplication.IDLT(*i.IDLT))
+	}
+	if i.IDLTE != nil {
+		predicates = append(predicates, sharerapplication.IDLTE(*i.IDLTE))
+	}
+	if i.CreatedAt != nil {
+		predicates = append(predicates, sharerapplication.CreatedAtEQ(*i.CreatedAt))
+	}
+	if i.CreatedAtNEQ != nil {
+		predicates = append(predicates, sharerapplication.CreatedAtNEQ(*i.CreatedAtNEQ))
+	}
+	if len(i.CreatedAtIn) > 0 {
+		predicates = append(predicates, sharerapplication.CreatedAtIn(i.CreatedAtIn...))
+	}
+	if len(i.CreatedAtNotIn) > 0 {
+		predicates = append(predicates, sharerapplication.CreatedAtNotIn(i.CreatedAtNotIn...))
+	}
+	if i.CreatedAtGT != nil {
+		predicates = append(predicates, sharerapplication.CreatedAtGT(*i.CreatedAtGT))
+	}
+	if i.CreatedAtGTE != nil {
+		predicates = append(predicates, sharerapplication.CreatedAtGTE(*i.CreatedAtGTE))
+	}
+	if i.CreatedAtLT != nil {
+		predicates = append(predicates, sharerapplication.CreatedAtLT(*i.CreatedAtLT))
+	}
+	if i.CreatedAtLTE != nil {
+		predicates = append(predicates, sharerapplication.CreatedAtLTE(*i.CreatedAtLTE))
+	}
+	if i.UpdatedAt != nil {
+		predicates = append(predicates, sharerapplication.UpdatedAtEQ(*i.UpdatedAt))
+	}
+	if i.UpdatedAtNEQ != nil {
+		predicates = append(predicates, sharerapplication.UpdatedAtNEQ(*i.UpdatedAtNEQ))
+	}
+	if len(i.UpdatedAtIn) > 0 {
+		predicates = append(predicates, sharerapplication.UpdatedAtIn(i.UpdatedAtIn...))
+	}
+	if len(i.UpdatedAtNotIn) > 0 {
+		predicates = append(predicates, sharerapplication.UpdatedAtNotIn(i.UpdatedAtNotIn...))
+	}
+	if i.UpdatedAtGT != nil {
+		predicates = append(predicates, sharerapplication.UpdatedAtGT(*i.UpdatedAtGT))
+	}
+	if i.UpdatedAtGTE != nil {
+		predicates = append(predicates, sharerapplication.UpdatedAtGTE(*i.UpdatedAtGTE))
+	}
+	if i.UpdatedAtLT != nil {
+		predicates = append(predicates, sharerapplication.UpdatedAtLT(*i.UpdatedAtLT))
+	}
+	if i.UpdatedAtLTE != nil {
+		predicates = append(predicates, sharerapplication.UpdatedAtLTE(*i.UpdatedAtLTE))
+	}
+	if i.UserID != nil {
+		predicates = append(predicates, sharerapplication.UserIDEQ(*i.UserID))
+	}
+	if i.UserIDNEQ != nil {
+		predicates = append(predicates, sharerapplication.UserIDNEQ(*i.UserIDNEQ))
+	}
+	if len(i.UserIDIn) > 0 {
+		predicates = append(predicates, sharerapplication.UserIDIn(i.UserIDIn...))
+	}
+	if len(i.UserIDNotIn) > 0 {
+		predicates = append(predicates, sharerapplication.UserIDNotIn(i.UserIDNotIn...))
+	}
+	if i.UserIDGT != nil {
+		predicates = append(predicates, sharerapplication.UserIDGT(*i.UserIDGT))
+	}
+	if i.UserIDGTE != nil {
+		predicates = append(predicates, sharerapplication.UserIDGTE(*i.UserIDGTE))
+	}
+	if i.UserIDLT != nil {
+		predicates = append(predicates, sharerapplication.UserIDLT(*i.UserIDLT))
+	}
+	if i.UserIDLTE != nil {
+		predicates = append(predicates, sharerapplication.UserIDLTE(*i.UserIDLTE))
+	}
+	if i.UserIDIsNil {
+		predicates = append(predicates, sharerapplication.UserIDIsNil())
+	}
+	if i.UserIDNotNil {
+		predicates = append(predicates, sharerapplication.UserIDNotNil())
+	}
+	if i.Email != nil {
+		predicates = append(predicates, sharerapplication.EmailEQ(*i.Email))
+	}
+	if i.EmailNEQ != nil {
+		predicates = append(predicates, sharerapplication.EmailNEQ(*i.EmailNEQ))
+	}
+	if len(i.EmailIn) > 0 {
+		predicates = append(predicates, sharerapplication.EmailIn(i.EmailIn...))
+	}
+	if len(i.EmailNotIn) > 0 {
+		predicates = append(predicates, sharerapplication.EmailNotIn(i.EmailNotIn...))
+	}
+	if i.EmailGT != nil {
+		predicates = append(predicates, sharerapplication.EmailGT(*i.EmailGT))
+	}
+	if i.EmailGTE != nil {
+		predicates = append(predicates, sharerapplication.EmailGTE(*i.EmailGTE))
+	}
+	if i.EmailLT != nil {
+		predicates = append(predicates, sharerapplication.EmailLT(*i.EmailLT))
+	}
+	if i.EmailLTE != nil {
+		predicates = append(predicates, sharerapplication.EmailLTE(*i.EmailLTE))
+	}
+	if i.EmailContains != nil {
+		predicates = append(predicates, sharerapplication.EmailContains(*i.EmailContains))
+	}
+	if i.EmailHasPrefix != nil {
+		predicates = append(predicates, sharerapplication.EmailHasPrefix(*i.EmailHasPrefix))
+	}
+	if i.EmailHasSuffix != nil {
+		predicates = append(predicates, sharerapplication.EmailHasSuffix(*i.EmailHasSuffix))
+	}
+	if i.EmailEqualFold != nil {
+		predicates = append(predicates, sharerapplication.EmailEqualFold(*i.EmailEqualFold))
+	}
+	if i.EmailContainsFold != nil {
+		predicates = append(predicates, sharerapplication.EmailContainsFold(*i.EmailContainsFold))
+	}
+	if i.Telegram != nil {
+		predicates = append(predicates, sharerapplication.TelegramEQ(*i.Telegram))
+	}
+	if i.TelegramNEQ != nil {
+		predicates = append(predicates, sharerapplication.TelegramNEQ(*i.TelegramNEQ))
+	}
+	if len(i.TelegramIn) > 0 {
+		predicates = append(predicates, sharerapplication.TelegramIn(i.TelegramIn...))
+	}
+	if len(i.TelegramNotIn) > 0 {
+		predicates = append(predicates, sharerapplication.TelegramNotIn(i.TelegramNotIn...))
+	}
+	if i.TelegramGT != nil {
+		predicates = append(predicates, sharerapplication.TelegramGT(*i.TelegramGT))
+	}
+	if i.TelegramGTE != nil {
+		predicates = append(predicates, sharerapplication.TelegramGTE(*i.TelegramGTE))
+	}
+	if i.TelegramLT != nil {
+		predicates = append(predicates, sharerapplication.TelegramLT(*i.TelegramLT))
+	}
+	if i.TelegramLTE != nil {
+		predicates = append(predicates, sharerapplication.TelegramLTE(*i.TelegramLTE))
+	}
+	if i.TelegramContains != nil {
+		predicates = append(predicates, sharerapplication.TelegramContains(*i.TelegramContains))
+	}
+	if i.TelegramHasPrefix != nil {
+		predicates = append(predicates, sharerapplication.TelegramHasPrefix(*i.TelegramHasPrefix))
+	}
+	if i.TelegramHasSuffix != nil {
+		predicates = append(predicates, sharerapplication.TelegramHasSuffix(*i.TelegramHasSuffix))
+	}
+	if i.TelegramIsNil {
+		predicates = append(predicates, sharerapplication.TelegramIsNil())
+	}
+	if i.TelegramNotNil {
+		predicates = append(predicates, sharerapplication.TelegramNotNil())
+	}
+	if i.TelegramEqualFold != nil {
+		predicates = append(predicates, sharerapplication.TelegramEqualFold(*i.TelegramEqualFold))
+	}
+	if i.TelegramContainsFold != nil {
+		predicates = append(predicates, sharerapplication.TelegramContainsFold(*i.TelegramContainsFold))
+	}
+	if i.Wechat != nil {
+		predicates = append(predicates, sharerapplication.WechatEQ(*i.Wechat))
+	}
+	if i.WechatNEQ != nil {
+		predicates = append(predicates, sharerapplication.WechatNEQ(*i.WechatNEQ))
+	}
+	if len(i.WechatIn) > 0 {
+		predicates = append(predicates, sharerapplication.WechatIn(i.WechatIn...))
+	}
+	if len(i.WechatNotIn) > 0 {
+		predicates = append(predicates, sharerapplication.WechatNotIn(i.WechatNotIn...))
+	}
+	if i.WechatGT != nil {
+		predicates = append(predicates, sharerapplication.WechatGT(*i.WechatGT))
+	}
+	if i.WechatGTE != nil {
+		predicates = append(predicates, sharerapplication.WechatGTE(*i.WechatGTE))
+	}
+	if i.WechatLT != nil {
+		predicates = append(predicates, sharerapplication.WechatLT(*i.WechatLT))
+	}
+	if i.WechatLTE != nil {
+		predicates = append(predicates, sharerapplication.WechatLTE(*i.WechatLTE))
+	}
+	if i.WechatContains != nil {
+		predicates = append(predicates, sharerapplication.WechatContains(*i.WechatContains))
+	}
+	if i.WechatHasPrefix != nil {
+		predicates = append(predicates, sharerapplication.WechatHasPrefix(*i.WechatHasPrefix))
+	}
+	if i.WechatHasSuffix != nil {
+		predicates = append(predicates, sharerapplication.WechatHasSuffix(*i.WechatHasSuffix))
+	}
+	if i.WechatIsNil {
+		predicates = append(predicates, sharerapplication.WechatIsNil())
+	}
+	if i.WechatNotNil {
+		predicates = append(predicates, sharerapplication.WechatNotNil())
+	}
+	if i.WechatEqualFold != nil {
+		predicates = append(predicates, sharerapplication.WechatEqualFold(*i.WechatEqualFold))
+	}
+	if i.WechatContainsFold != nil {
+		predicates = append(predicates, sharerapplication.WechatContainsFold(*i.WechatContainsFold))
+	}
+	if i.Phone != nil {
+		predicates = append(predicates, sharerapplication.PhoneEQ(*i.Phone))
+	}
+	if i.PhoneNEQ != nil {
+		predicates = append(predicates, sharerapplication.PhoneNEQ(*i.PhoneNEQ))
+	}
+	if len(i.PhoneIn) > 0 {
+		predicates = append(predicates, sharerapplication.PhoneIn(i.PhoneIn...))
+	}
+	if len(i.PhoneNotIn) > 0 {
+		predicates = append(predicates, sharerapplication.PhoneNotIn(i.PhoneNotIn...))
+	}
+	if i.PhoneGT != nil {
+		predicates = append(predicates, sharerapplication.PhoneGT(*i.PhoneGT))
+	}
+	if i.PhoneGTE != nil {
+		predicates = append(predicates, sharerapplication.PhoneGTE(*i.PhoneGTE))
+	}
+	if i.PhoneLT != nil {
+		predicates = append(predicates, sharerapplication.PhoneLT(*i.PhoneLT))
+	}
+	if i.PhoneLTE != nil {
+		predicates = append(predicates, sharerapplication.PhoneLTE(*i.PhoneLTE))
+	}
+	if i.PhoneContains != nil {
+		predicates = append(predicates, sharerapplication.PhoneContains(*i.PhoneContains))
+	}
+	if i.PhoneHasPrefix != nil {
+		predicates = append(predicates, sharerapplication.PhoneHasPrefix(*i.PhoneHasPrefix))
+	}
+	if i.PhoneHasSuffix != nil {
+		predicates = append(predicates, sharerapplication.PhoneHasSuffix(*i.PhoneHasSuffix))
+	}
+	if i.PhoneIsNil {
+		predicates = append(predicates, sharerapplication.PhoneIsNil())
+	}
+	if i.PhoneNotNil {
+		predicates = append(predicates, sharerapplication.PhoneNotNil())
+	}
+	if i.PhoneEqualFold != nil {
+		predicates = append(predicates, sharerapplication.PhoneEqualFold(*i.PhoneEqualFold))
+	}
+	if i.PhoneContainsFold != nil {
+		predicates = append(predicates, sharerapplication.PhoneContainsFold(*i.PhoneContainsFold))
+	}
+	if i.Bio != nil {
+		predicates = append(predicates, sharerapplication.BioEQ(*i.Bio))
+	}
+	if i.BioNEQ != nil {
+		predicates = append(predicates, sharerapplication.BioNEQ(*i.BioNEQ))
+	}
+	if len(i.BioIn) > 0 {
+		predicates = append(predicates, sharerapplication.BioIn(i.BioIn...))
+	}
+	if len(i.BioNotIn) > 0 {
+		predicates = append(predicates, sharerapplication.BioNotIn(i.BioNotIn...))
+	}
+	if i.BioGT != nil {
+		predicates = append(predicates, sharerapplication.BioGT(*i.BioGT))
+	}
+	if i.BioGTE != nil {
+		predicates = append(predicates, sharerapplication.BioGTE(*i.BioGTE))
+	}
+	if i.BioLT != nil {
+		predicates = append(predicates, sharerapplication.BioLT(*i.BioLT))
+	}
+	if i.BioLTE != nil {
+		predicates = append(predicates, sharerapplication.BioLTE(*i.BioLTE))
+	}
+	if i.BioContains != nil {
+		predicates = append(predicates, sharerapplication.BioContains(*i.BioContains))
+	}
+	if i.BioHasPrefix != nil {
+		predicates = append(predicates, sharerapplication.BioHasPrefix(*i.BioHasPrefix))
+	}
+	if i.BioHasSuffix != nil {
+		predicates = append(predicates, sharerapplication.BioHasSuffix(*i.BioHasSuffix))
+	}
+	if i.BioIsNil {
+		predicates = append(predicates, sharerapplication.BioIsNil())
+	}
+	if i.BioNotNil {
+		predicates = append(predicates, sharerapplication.BioNotNil())
+	}
+	if i.BioEqualFold != nil {
+		predicates = append(predicates, sharerapplication.BioEqualFold(*i.BioEqualFold))
+	}
+	if i.BioContainsFold != nil {
+		predicates = append(predicates, sharerapplication.BioContainsFold(*i.BioContainsFold))
+	}
+	if i.Motivation != nil {
+		predicates = append(predicates, sharerapplication.MotivationEQ(*i.Motivation))
+	}
+	if i.MotivationNEQ != nil {
+		predicates = append(predicates, sharerapplication.MotivationNEQ(*i.MotivationNEQ))
+	}
+	if len(i.MotivationIn) > 0 {
+		predicates = append(predicates, sharerapplication.MotivationIn(i.MotivationIn...))
+	}
+	if len(i.MotivationNotIn) > 0 {
+		predicates = append(predicates, sharerapplication.MotivationNotIn(i.MotivationNotIn...))
+	}
+	if i.MotivationGT != nil {
+		predicates = append(predicates, sharerapplication.MotivationGT(*i.MotivationGT))
+	}
+	if i.MotivationGTE != nil {
+		predicates = append(predicates, sharerapplication.MotivationGTE(*i.MotivationGTE))
+	}
+	if i.MotivationLT != nil {
+		predicates = append(predicates, sharerapplication.MotivationLT(*i.MotivationLT))
+	}
+	if i.MotivationLTE != nil {
+		predicates = append(predicates, sharerapplication.MotivationLTE(*i.MotivationLTE))
+	}
+	if i.MotivationContains != nil {
+		predicates = append(predicates, sharerapplication.MotivationContains(*i.MotivationContains))
+	}
+	if i.MotivationHasPrefix != nil {
+		predicates = append(predicates, sharerapplication.MotivationHasPrefix(*i.MotivationHasPrefix))
+	}
+	if i.MotivationHasSuffix != nil {
+		predicates = append(predicates, sharerapplication.MotivationHasSuffix(*i.MotivationHasSuffix))
+	}
+	if i.MotivationEqualFold != nil {
+		predicates = append(predicates, sharerapplication.MotivationEqualFold(*i.MotivationEqualFold))
+	}
+	if i.MotivationContainsFold != nil {
+		predicates = append(predicates, sharerapplication.MotivationContainsFold(*i.MotivationContainsFold))
+	}
+	if i.Status != nil {
+		predicates = append(predicates, sharerapplication.StatusEQ(*i.Status))
+	}
+	if i.StatusNEQ != nil {
+		predicates = append(predicates, sharerapplication.StatusNEQ(*i.StatusNEQ))
+	}
+	if len(i.StatusIn) > 0 {
+		predicates = append(predicates, sharerapplication.StatusIn(i.StatusIn...))
+	}
+	if len(i.StatusNotIn) > 0 {
+		predicates = append(predicates, sharerapplication.StatusNotIn(i.StatusNotIn...))
+	}
+
+	switch len(predicates) {
+	case 0:
+		return nil, ErrEmptySharerApplicationWhereInput
+	case 1:
+		return predicates[0], nil
+	default:
+		return sharerapplication.And(predicates...), nil
+	}
+}
+
+// SkillWhereInput represents a where input for filtering Skill queries.
+type SkillWhereInput struct {
+	Predicates []predicate.Skill  `json:"-"`
+	Not        *SkillWhereInput   `json:"not,omitempty"`
+	Or         []*SkillWhereInput `json:"or,omitempty"`
+	And        []*SkillWhereInput `json:"and,omitempty"`
+
+	// "id" field predicates.
+	ID      *int  `json:"id,omitempty"`
+	IDNEQ   *int  `json:"idNEQ,omitempty"`
+	IDIn    []int `json:"idIn,omitempty"`
+	IDNotIn []int `json:"idNotIn,omitempty"`
+	IDGT    *int  `json:"idGT,omitempty"`
+	IDGTE   *int  `json:"idGTE,omitempty"`
+	IDLT    *int  `json:"idLT,omitempty"`
+	IDLTE   *int  `json:"idLTE,omitempty"`
+
+	// "created_at" field predicates.
+	CreatedAt      *time.Time  `json:"createdAt,omitempty"`
+	CreatedAtNEQ   *time.Time  `json:"createdAtNEQ,omitempty"`
+	CreatedAtIn    []time.Time `json:"createdAtIn,omitempty"`
+	CreatedAtNotIn []time.Time `json:"createdAtNotIn,omitempty"`
+	CreatedAtGT    *time.Time  `json:"createdAtGT,omitempty"`
+	CreatedAtGTE   *time.Time  `json:"createdAtGTE,omitempty"`
+	CreatedAtLT    *time.Time  `json:"createdAtLT,omitempty"`
+	CreatedAtLTE   *time.Time  `json:"createdAtLTE,omitempty"`
+
+	// "updated_at" field predicates.
+	UpdatedAt      *time.Time  `json:"updatedAt,omitempty"`
+	UpdatedAtNEQ   *time.Time  `json:"updatedAtNEQ,omitempty"`
+	UpdatedAtIn    []time.Time `json:"updatedAtIn,omitempty"`
+	UpdatedAtNotIn []time.Time `json:"updatedAtNotIn,omitempty"`
+	UpdatedAtGT    *time.Time  `json:"updatedAtGT,omitempty"`
+	UpdatedAtGTE   *time.Time  `json:"updatedAtGTE,omitempty"`
+	UpdatedAtLT    *time.Time  `json:"updatedAtLT,omitempty"`
+	UpdatedAtLTE   *time.Time  `json:"updatedAtLTE,omitempty"`
+
+	// "name" field predicates.
+	Name             *string  `json:"name,omitempty"`
+	NameNEQ          *string  `json:"nameNEQ,omitempty"`
+	NameIn           []string `json:"nameIn,omitempty"`
+	NameNotIn        []string `json:"nameNotIn,omitempty"`
+	NameGT           *string  `json:"nameGT,omitempty"`
+	NameGTE          *string  `json:"nameGTE,omitempty"`
+	NameLT           *string  `json:"nameLT,omitempty"`
+	NameLTE          *string  `json:"nameLTE,omitempty"`
+	NameContains     *string  `json:"nameContains,omitempty"`
+	NameHasPrefix    *string  `json:"nameHasPrefix,omitempty"`
+	NameHasSuffix    *string  `json:"nameHasSuffix,omitempty"`
+	NameEqualFold    *string  `json:"nameEqualFold,omitempty"`
+	NameContainsFold *string  `json:"nameContainsFold,omitempty"`
+
+	// "description" field predicates.
+	Description             *string  `json:"description,omitempty"`
+	DescriptionNEQ          *string  `json:"descriptionNEQ,omitempty"`
+	DescriptionIn           []string `json:"descriptionIn,omitempty"`
+	DescriptionNotIn        []string `json:"descriptionNotIn,omitempty"`
+	DescriptionGT           *string  `json:"descriptionGT,omitempty"`
+	DescriptionGTE          *string  `json:"descriptionGTE,omitempty"`
+	DescriptionLT           *string  `json:"descriptionLT,omitempty"`
+	DescriptionLTE          *string  `json:"descriptionLTE,omitempty"`
+	DescriptionContains     *string  `json:"descriptionContains,omitempty"`
+	DescriptionHasPrefix    *string  `json:"descriptionHasPrefix,omitempty"`
+	DescriptionHasSuffix    *string  `json:"descriptionHasSuffix,omitempty"`
+	DescriptionEqualFold    *string  `json:"descriptionEqualFold,omitempty"`
+	DescriptionContainsFold *string  `json:"descriptionContainsFold,omitempty"`
+
+	// "icon" field predicates.
+	Icon             *string  `json:"icon,omitempty"`
+	IconNEQ          *string  `json:"iconNEQ,omitempty"`
+	IconIn           []string `json:"iconIn,omitempty"`
+	IconNotIn        []string `json:"iconNotIn,omitempty"`
+	IconGT           *string  `json:"iconGT,omitempty"`
+	IconGTE          *string  `json:"iconGTE,omitempty"`
+	IconLT           *string  `json:"iconLT,omitempty"`
+	IconLTE          *string  `json:"iconLTE,omitempty"`
+	IconContains     *string  `json:"iconContains,omitempty"`
+	IconHasPrefix    *string  `json:"iconHasPrefix,omitempty"`
+	IconHasSuffix    *string  `json:"iconHasSuffix,omitempty"`
+	IconEqualFold    *string  `json:"iconEqualFold,omitempty"`
+	IconContainsFold *string  `json:"iconContainsFold,omitempty"`
+
+	// "system_prompt" field predicates.
+	SystemPrompt             *string  `json:"systemPrompt,omitempty"`
+	SystemPromptNEQ          *string  `json:"systemPromptNEQ,omitempty"`
+	SystemPromptIn           []string `json:"systemPromptIn,omitempty"`
+	SystemPromptNotIn        []string `json:"systemPromptNotIn,omitempty"`
+	SystemPromptGT           *string  `json:"systemPromptGT,omitempty"`
+	SystemPromptGTE          *string  `json:"systemPromptGTE,omitempty"`
+	SystemPromptLT           *string  `json:"systemPromptLT,omitempty"`
+	SystemPromptLTE          *string  `json:"systemPromptLTE,omitempty"`
+	SystemPromptContains     *string  `json:"systemPromptContains,omitempty"`
+	SystemPromptHasPrefix    *string  `json:"systemPromptHasPrefix,omitempty"`
+	SystemPromptHasSuffix    *string  `json:"systemPromptHasSuffix,omitempty"`
+	SystemPromptEqualFold    *string  `json:"systemPromptEqualFold,omitempty"`
+	SystemPromptContainsFold *string  `json:"systemPromptContainsFold,omitempty"`
+
+	// "category" field predicates.
+	Category             *string  `json:"category,omitempty"`
+	CategoryNEQ          *string  `json:"categoryNEQ,omitempty"`
+	CategoryIn           []string `json:"categoryIn,omitempty"`
+	CategoryNotIn        []string `json:"categoryNotIn,omitempty"`
+	CategoryGT           *string  `json:"categoryGT,omitempty"`
+	CategoryGTE          *string  `json:"categoryGTE,omitempty"`
+	CategoryLT           *string  `json:"categoryLT,omitempty"`
+	CategoryLTE          *string  `json:"categoryLTE,omitempty"`
+	CategoryContains     *string  `json:"categoryContains,omitempty"`
+	CategoryHasPrefix    *string  `json:"categoryHasPrefix,omitempty"`
+	CategoryHasSuffix    *string  `json:"categoryHasSuffix,omitempty"`
+	CategoryEqualFold    *string  `json:"categoryEqualFold,omitempty"`
+	CategoryContainsFold *string  `json:"categoryContainsFold,omitempty"`
+
+	// "model_id" field predicates.
+	ModelID             *string  `json:"modelID,omitempty"`
+	ModelIDNEQ          *string  `json:"modelIDNEQ,omitempty"`
+	ModelIDIn           []string `json:"modelIDIn,omitempty"`
+	ModelIDNotIn        []string `json:"modelIDNotIn,omitempty"`
+	ModelIDGT           *string  `json:"modelIDGT,omitempty"`
+	ModelIDGTE          *string  `json:"modelIDGTE,omitempty"`
+	ModelIDLT           *string  `json:"modelIDLT,omitempty"`
+	ModelIDLTE          *string  `json:"modelIDLTE,omitempty"`
+	ModelIDContains     *string  `json:"modelIDContains,omitempty"`
+	ModelIDHasPrefix    *string  `json:"modelIDHasPrefix,omitempty"`
+	ModelIDHasSuffix    *string  `json:"modelIDHasSuffix,omitempty"`
+	ModelIDIsNil        bool     `json:"modelIDIsNil,omitempty"`
+	ModelIDNotNil       bool     `json:"modelIDNotNil,omitempty"`
+	ModelIDEqualFold    *string  `json:"modelIDEqualFold,omitempty"`
+	ModelIDContainsFold *string  `json:"modelIDContainsFold,omitempty"`
+
+	// "status" field predicates.
+	Status             *string  `json:"status,omitempty"`
+	StatusNEQ          *string  `json:"statusNEQ,omitempty"`
+	StatusIn           []string `json:"statusIn,omitempty"`
+	StatusNotIn        []string `json:"statusNotIn,omitempty"`
+	StatusGT           *string  `json:"statusGT,omitempty"`
+	StatusGTE          *string  `json:"statusGTE,omitempty"`
+	StatusLT           *string  `json:"statusLT,omitempty"`
+	StatusLTE          *string  `json:"statusLTE,omitempty"`
+	StatusContains     *string  `json:"statusContains,omitempty"`
+	StatusHasPrefix    *string  `json:"statusHasPrefix,omitempty"`
+	StatusHasSuffix    *string  `json:"statusHasSuffix,omitempty"`
+	StatusEqualFold    *string  `json:"statusEqualFold,omitempty"`
+	StatusContainsFold *string  `json:"statusContainsFold,omitempty"`
+
+	// "created_by" field predicates.
+	CreatedBy       *int  `json:"createdBy,omitempty"`
+	CreatedByNEQ    *int  `json:"createdByNEQ,omitempty"`
+	CreatedByIn     []int `json:"createdByIn,omitempty"`
+	CreatedByNotIn  []int `json:"createdByNotIn,omitempty"`
+	CreatedByGT     *int  `json:"createdByGT,omitempty"`
+	CreatedByGTE    *int  `json:"createdByGTE,omitempty"`
+	CreatedByLT     *int  `json:"createdByLT,omitempty"`
+	CreatedByLTE    *int  `json:"createdByLTE,omitempty"`
+	CreatedByIsNil  bool  `json:"createdByIsNil,omitempty"`
+	CreatedByNotNil bool  `json:"createdByNotNil,omitempty"`
+}
+
+// AddPredicates adds custom predicates to the where input to be used during the filtering phase.
+func (i *SkillWhereInput) AddPredicates(predicates ...predicate.Skill) {
+	i.Predicates = append(i.Predicates, predicates...)
+}
+
+// Filter applies the SkillWhereInput filter on the SkillQuery builder.
+func (i *SkillWhereInput) Filter(q *SkillQuery) (*SkillQuery, error) {
+	if i == nil {
+		return q, nil
+	}
+	p, err := i.P()
+	if err != nil {
+		if err == ErrEmptySkillWhereInput {
+			return q, nil
+		}
+		return nil, err
+	}
+	return q.Where(p), nil
+}
+
+// ErrEmptySkillWhereInput is returned in case the SkillWhereInput is empty.
+var ErrEmptySkillWhereInput = errors.New("ent: empty predicate SkillWhereInput")
+
+// P returns a predicate for filtering skills.
+// An error is returned if the input is empty or invalid.
+func (i *SkillWhereInput) P() (predicate.Skill, error) {
+	var predicates []predicate.Skill
+	if i.Not != nil {
+		p, err := i.Not.P()
+		if err != nil {
+			return nil, fmt.Errorf("%w: field 'not'", err)
+		}
+		predicates = append(predicates, skill.Not(p))
+	}
+	switch n := len(i.Or); {
+	case n == 1:
+		p, err := i.Or[0].P()
+		if err != nil {
+			return nil, fmt.Errorf("%w: field 'or'", err)
+		}
+		predicates = append(predicates, p)
+	case n > 1:
+		or := make([]predicate.Skill, 0, n)
+		for _, w := range i.Or {
+			p, err := w.P()
+			if err != nil {
+				return nil, fmt.Errorf("%w: field 'or'", err)
+			}
+			or = append(or, p)
+		}
+		predicates = append(predicates, skill.Or(or...))
+	}
+	switch n := len(i.And); {
+	case n == 1:
+		p, err := i.And[0].P()
+		if err != nil {
+			return nil, fmt.Errorf("%w: field 'and'", err)
+		}
+		predicates = append(predicates, p)
+	case n > 1:
+		and := make([]predicate.Skill, 0, n)
+		for _, w := range i.And {
+			p, err := w.P()
+			if err != nil {
+				return nil, fmt.Errorf("%w: field 'and'", err)
+			}
+			and = append(and, p)
+		}
+		predicates = append(predicates, skill.And(and...))
+	}
+	predicates = append(predicates, i.Predicates...)
+	if i.ID != nil {
+		predicates = append(predicates, skill.IDEQ(*i.ID))
+	}
+	if i.IDNEQ != nil {
+		predicates = append(predicates, skill.IDNEQ(*i.IDNEQ))
+	}
+	if len(i.IDIn) > 0 {
+		predicates = append(predicates, skill.IDIn(i.IDIn...))
+	}
+	if len(i.IDNotIn) > 0 {
+		predicates = append(predicates, skill.IDNotIn(i.IDNotIn...))
+	}
+	if i.IDGT != nil {
+		predicates = append(predicates, skill.IDGT(*i.IDGT))
+	}
+	if i.IDGTE != nil {
+		predicates = append(predicates, skill.IDGTE(*i.IDGTE))
+	}
+	if i.IDLT != nil {
+		predicates = append(predicates, skill.IDLT(*i.IDLT))
+	}
+	if i.IDLTE != nil {
+		predicates = append(predicates, skill.IDLTE(*i.IDLTE))
+	}
+	if i.CreatedAt != nil {
+		predicates = append(predicates, skill.CreatedAtEQ(*i.CreatedAt))
+	}
+	if i.CreatedAtNEQ != nil {
+		predicates = append(predicates, skill.CreatedAtNEQ(*i.CreatedAtNEQ))
+	}
+	if len(i.CreatedAtIn) > 0 {
+		predicates = append(predicates, skill.CreatedAtIn(i.CreatedAtIn...))
+	}
+	if len(i.CreatedAtNotIn) > 0 {
+		predicates = append(predicates, skill.CreatedAtNotIn(i.CreatedAtNotIn...))
+	}
+	if i.CreatedAtGT != nil {
+		predicates = append(predicates, skill.CreatedAtGT(*i.CreatedAtGT))
+	}
+	if i.CreatedAtGTE != nil {
+		predicates = append(predicates, skill.CreatedAtGTE(*i.CreatedAtGTE))
+	}
+	if i.CreatedAtLT != nil {
+		predicates = append(predicates, skill.CreatedAtLT(*i.CreatedAtLT))
+	}
+	if i.CreatedAtLTE != nil {
+		predicates = append(predicates, skill.CreatedAtLTE(*i.CreatedAtLTE))
+	}
+	if i.UpdatedAt != nil {
+		predicates = append(predicates, skill.UpdatedAtEQ(*i.UpdatedAt))
+	}
+	if i.UpdatedAtNEQ != nil {
+		predicates = append(predicates, skill.UpdatedAtNEQ(*i.UpdatedAtNEQ))
+	}
+	if len(i.UpdatedAtIn) > 0 {
+		predicates = append(predicates, skill.UpdatedAtIn(i.UpdatedAtIn...))
+	}
+	if len(i.UpdatedAtNotIn) > 0 {
+		predicates = append(predicates, skill.UpdatedAtNotIn(i.UpdatedAtNotIn...))
+	}
+	if i.UpdatedAtGT != nil {
+		predicates = append(predicates, skill.UpdatedAtGT(*i.UpdatedAtGT))
+	}
+	if i.UpdatedAtGTE != nil {
+		predicates = append(predicates, skill.UpdatedAtGTE(*i.UpdatedAtGTE))
+	}
+	if i.UpdatedAtLT != nil {
+		predicates = append(predicates, skill.UpdatedAtLT(*i.UpdatedAtLT))
+	}
+	if i.UpdatedAtLTE != nil {
+		predicates = append(predicates, skill.UpdatedAtLTE(*i.UpdatedAtLTE))
+	}
+	if i.Name != nil {
+		predicates = append(predicates, skill.NameEQ(*i.Name))
+	}
+	if i.NameNEQ != nil {
+		predicates = append(predicates, skill.NameNEQ(*i.NameNEQ))
+	}
+	if len(i.NameIn) > 0 {
+		predicates = append(predicates, skill.NameIn(i.NameIn...))
+	}
+	if len(i.NameNotIn) > 0 {
+		predicates = append(predicates, skill.NameNotIn(i.NameNotIn...))
+	}
+	if i.NameGT != nil {
+		predicates = append(predicates, skill.NameGT(*i.NameGT))
+	}
+	if i.NameGTE != nil {
+		predicates = append(predicates, skill.NameGTE(*i.NameGTE))
+	}
+	if i.NameLT != nil {
+		predicates = append(predicates, skill.NameLT(*i.NameLT))
+	}
+	if i.NameLTE != nil {
+		predicates = append(predicates, skill.NameLTE(*i.NameLTE))
+	}
+	if i.NameContains != nil {
+		predicates = append(predicates, skill.NameContains(*i.NameContains))
+	}
+	if i.NameHasPrefix != nil {
+		predicates = append(predicates, skill.NameHasPrefix(*i.NameHasPrefix))
+	}
+	if i.NameHasSuffix != nil {
+		predicates = append(predicates, skill.NameHasSuffix(*i.NameHasSuffix))
+	}
+	if i.NameEqualFold != nil {
+		predicates = append(predicates, skill.NameEqualFold(*i.NameEqualFold))
+	}
+	if i.NameContainsFold != nil {
+		predicates = append(predicates, skill.NameContainsFold(*i.NameContainsFold))
+	}
+	if i.Description != nil {
+		predicates = append(predicates, skill.DescriptionEQ(*i.Description))
+	}
+	if i.DescriptionNEQ != nil {
+		predicates = append(predicates, skill.DescriptionNEQ(*i.DescriptionNEQ))
+	}
+	if len(i.DescriptionIn) > 0 {
+		predicates = append(predicates, skill.DescriptionIn(i.DescriptionIn...))
+	}
+	if len(i.DescriptionNotIn) > 0 {
+		predicates = append(predicates, skill.DescriptionNotIn(i.DescriptionNotIn...))
+	}
+	if i.DescriptionGT != nil {
+		predicates = append(predicates, skill.DescriptionGT(*i.DescriptionGT))
+	}
+	if i.DescriptionGTE != nil {
+		predicates = append(predicates, skill.DescriptionGTE(*i.DescriptionGTE))
+	}
+	if i.DescriptionLT != nil {
+		predicates = append(predicates, skill.DescriptionLT(*i.DescriptionLT))
+	}
+	if i.DescriptionLTE != nil {
+		predicates = append(predicates, skill.DescriptionLTE(*i.DescriptionLTE))
+	}
+	if i.DescriptionContains != nil {
+		predicates = append(predicates, skill.DescriptionContains(*i.DescriptionContains))
+	}
+	if i.DescriptionHasPrefix != nil {
+		predicates = append(predicates, skill.DescriptionHasPrefix(*i.DescriptionHasPrefix))
+	}
+	if i.DescriptionHasSuffix != nil {
+		predicates = append(predicates, skill.DescriptionHasSuffix(*i.DescriptionHasSuffix))
+	}
+	if i.DescriptionEqualFold != nil {
+		predicates = append(predicates, skill.DescriptionEqualFold(*i.DescriptionEqualFold))
+	}
+	if i.DescriptionContainsFold != nil {
+		predicates = append(predicates, skill.DescriptionContainsFold(*i.DescriptionContainsFold))
+	}
+	if i.Icon != nil {
+		predicates = append(predicates, skill.IconEQ(*i.Icon))
+	}
+	if i.IconNEQ != nil {
+		predicates = append(predicates, skill.IconNEQ(*i.IconNEQ))
+	}
+	if len(i.IconIn) > 0 {
+		predicates = append(predicates, skill.IconIn(i.IconIn...))
+	}
+	if len(i.IconNotIn) > 0 {
+		predicates = append(predicates, skill.IconNotIn(i.IconNotIn...))
+	}
+	if i.IconGT != nil {
+		predicates = append(predicates, skill.IconGT(*i.IconGT))
+	}
+	if i.IconGTE != nil {
+		predicates = append(predicates, skill.IconGTE(*i.IconGTE))
+	}
+	if i.IconLT != nil {
+		predicates = append(predicates, skill.IconLT(*i.IconLT))
+	}
+	if i.IconLTE != nil {
+		predicates = append(predicates, skill.IconLTE(*i.IconLTE))
+	}
+	if i.IconContains != nil {
+		predicates = append(predicates, skill.IconContains(*i.IconContains))
+	}
+	if i.IconHasPrefix != nil {
+		predicates = append(predicates, skill.IconHasPrefix(*i.IconHasPrefix))
+	}
+	if i.IconHasSuffix != nil {
+		predicates = append(predicates, skill.IconHasSuffix(*i.IconHasSuffix))
+	}
+	if i.IconEqualFold != nil {
+		predicates = append(predicates, skill.IconEqualFold(*i.IconEqualFold))
+	}
+	if i.IconContainsFold != nil {
+		predicates = append(predicates, skill.IconContainsFold(*i.IconContainsFold))
+	}
+	if i.SystemPrompt != nil {
+		predicates = append(predicates, skill.SystemPromptEQ(*i.SystemPrompt))
+	}
+	if i.SystemPromptNEQ != nil {
+		predicates = append(predicates, skill.SystemPromptNEQ(*i.SystemPromptNEQ))
+	}
+	if len(i.SystemPromptIn) > 0 {
+		predicates = append(predicates, skill.SystemPromptIn(i.SystemPromptIn...))
+	}
+	if len(i.SystemPromptNotIn) > 0 {
+		predicates = append(predicates, skill.SystemPromptNotIn(i.SystemPromptNotIn...))
+	}
+	if i.SystemPromptGT != nil {
+		predicates = append(predicates, skill.SystemPromptGT(*i.SystemPromptGT))
+	}
+	if i.SystemPromptGTE != nil {
+		predicates = append(predicates, skill.SystemPromptGTE(*i.SystemPromptGTE))
+	}
+	if i.SystemPromptLT != nil {
+		predicates = append(predicates, skill.SystemPromptLT(*i.SystemPromptLT))
+	}
+	if i.SystemPromptLTE != nil {
+		predicates = append(predicates, skill.SystemPromptLTE(*i.SystemPromptLTE))
+	}
+	if i.SystemPromptContains != nil {
+		predicates = append(predicates, skill.SystemPromptContains(*i.SystemPromptContains))
+	}
+	if i.SystemPromptHasPrefix != nil {
+		predicates = append(predicates, skill.SystemPromptHasPrefix(*i.SystemPromptHasPrefix))
+	}
+	if i.SystemPromptHasSuffix != nil {
+		predicates = append(predicates, skill.SystemPromptHasSuffix(*i.SystemPromptHasSuffix))
+	}
+	if i.SystemPromptEqualFold != nil {
+		predicates = append(predicates, skill.SystemPromptEqualFold(*i.SystemPromptEqualFold))
+	}
+	if i.SystemPromptContainsFold != nil {
+		predicates = append(predicates, skill.SystemPromptContainsFold(*i.SystemPromptContainsFold))
+	}
+	if i.Category != nil {
+		predicates = append(predicates, skill.CategoryEQ(*i.Category))
+	}
+	if i.CategoryNEQ != nil {
+		predicates = append(predicates, skill.CategoryNEQ(*i.CategoryNEQ))
+	}
+	if len(i.CategoryIn) > 0 {
+		predicates = append(predicates, skill.CategoryIn(i.CategoryIn...))
+	}
+	if len(i.CategoryNotIn) > 0 {
+		predicates = append(predicates, skill.CategoryNotIn(i.CategoryNotIn...))
+	}
+	if i.CategoryGT != nil {
+		predicates = append(predicates, skill.CategoryGT(*i.CategoryGT))
+	}
+	if i.CategoryGTE != nil {
+		predicates = append(predicates, skill.CategoryGTE(*i.CategoryGTE))
+	}
+	if i.CategoryLT != nil {
+		predicates = append(predicates, skill.CategoryLT(*i.CategoryLT))
+	}
+	if i.CategoryLTE != nil {
+		predicates = append(predicates, skill.CategoryLTE(*i.CategoryLTE))
+	}
+	if i.CategoryContains != nil {
+		predicates = append(predicates, skill.CategoryContains(*i.CategoryContains))
+	}
+	if i.CategoryHasPrefix != nil {
+		predicates = append(predicates, skill.CategoryHasPrefix(*i.CategoryHasPrefix))
+	}
+	if i.CategoryHasSuffix != nil {
+		predicates = append(predicates, skill.CategoryHasSuffix(*i.CategoryHasSuffix))
+	}
+	if i.CategoryEqualFold != nil {
+		predicates = append(predicates, skill.CategoryEqualFold(*i.CategoryEqualFold))
+	}
+	if i.CategoryContainsFold != nil {
+		predicates = append(predicates, skill.CategoryContainsFold(*i.CategoryContainsFold))
+	}
+	if i.ModelID != nil {
+		predicates = append(predicates, skill.ModelIDEQ(*i.ModelID))
+	}
+	if i.ModelIDNEQ != nil {
+		predicates = append(predicates, skill.ModelIDNEQ(*i.ModelIDNEQ))
+	}
+	if len(i.ModelIDIn) > 0 {
+		predicates = append(predicates, skill.ModelIDIn(i.ModelIDIn...))
+	}
+	if len(i.ModelIDNotIn) > 0 {
+		predicates = append(predicates, skill.ModelIDNotIn(i.ModelIDNotIn...))
+	}
+	if i.ModelIDGT != nil {
+		predicates = append(predicates, skill.ModelIDGT(*i.ModelIDGT))
+	}
+	if i.ModelIDGTE != nil {
+		predicates = append(predicates, skill.ModelIDGTE(*i.ModelIDGTE))
+	}
+	if i.ModelIDLT != nil {
+		predicates = append(predicates, skill.ModelIDLT(*i.ModelIDLT))
+	}
+	if i.ModelIDLTE != nil {
+		predicates = append(predicates, skill.ModelIDLTE(*i.ModelIDLTE))
+	}
+	if i.ModelIDContains != nil {
+		predicates = append(predicates, skill.ModelIDContains(*i.ModelIDContains))
+	}
+	if i.ModelIDHasPrefix != nil {
+		predicates = append(predicates, skill.ModelIDHasPrefix(*i.ModelIDHasPrefix))
+	}
+	if i.ModelIDHasSuffix != nil {
+		predicates = append(predicates, skill.ModelIDHasSuffix(*i.ModelIDHasSuffix))
+	}
+	if i.ModelIDIsNil {
+		predicates = append(predicates, skill.ModelIDIsNil())
+	}
+	if i.ModelIDNotNil {
+		predicates = append(predicates, skill.ModelIDNotNil())
+	}
+	if i.ModelIDEqualFold != nil {
+		predicates = append(predicates, skill.ModelIDEqualFold(*i.ModelIDEqualFold))
+	}
+	if i.ModelIDContainsFold != nil {
+		predicates = append(predicates, skill.ModelIDContainsFold(*i.ModelIDContainsFold))
+	}
+	if i.Status != nil {
+		predicates = append(predicates, skill.StatusEQ(*i.Status))
+	}
+	if i.StatusNEQ != nil {
+		predicates = append(predicates, skill.StatusNEQ(*i.StatusNEQ))
+	}
+	if len(i.StatusIn) > 0 {
+		predicates = append(predicates, skill.StatusIn(i.StatusIn...))
+	}
+	if len(i.StatusNotIn) > 0 {
+		predicates = append(predicates, skill.StatusNotIn(i.StatusNotIn...))
+	}
+	if i.StatusGT != nil {
+		predicates = append(predicates, skill.StatusGT(*i.StatusGT))
+	}
+	if i.StatusGTE != nil {
+		predicates = append(predicates, skill.StatusGTE(*i.StatusGTE))
+	}
+	if i.StatusLT != nil {
+		predicates = append(predicates, skill.StatusLT(*i.StatusLT))
+	}
+	if i.StatusLTE != nil {
+		predicates = append(predicates, skill.StatusLTE(*i.StatusLTE))
+	}
+	if i.StatusContains != nil {
+		predicates = append(predicates, skill.StatusContains(*i.StatusContains))
+	}
+	if i.StatusHasPrefix != nil {
+		predicates = append(predicates, skill.StatusHasPrefix(*i.StatusHasPrefix))
+	}
+	if i.StatusHasSuffix != nil {
+		predicates = append(predicates, skill.StatusHasSuffix(*i.StatusHasSuffix))
+	}
+	if i.StatusEqualFold != nil {
+		predicates = append(predicates, skill.StatusEqualFold(*i.StatusEqualFold))
+	}
+	if i.StatusContainsFold != nil {
+		predicates = append(predicates, skill.StatusContainsFold(*i.StatusContainsFold))
+	}
+	if i.CreatedBy != nil {
+		predicates = append(predicates, skill.CreatedByEQ(*i.CreatedBy))
+	}
+	if i.CreatedByNEQ != nil {
+		predicates = append(predicates, skill.CreatedByNEQ(*i.CreatedByNEQ))
+	}
+	if len(i.CreatedByIn) > 0 {
+		predicates = append(predicates, skill.CreatedByIn(i.CreatedByIn...))
+	}
+	if len(i.CreatedByNotIn) > 0 {
+		predicates = append(predicates, skill.CreatedByNotIn(i.CreatedByNotIn...))
+	}
+	if i.CreatedByGT != nil {
+		predicates = append(predicates, skill.CreatedByGT(*i.CreatedByGT))
+	}
+	if i.CreatedByGTE != nil {
+		predicates = append(predicates, skill.CreatedByGTE(*i.CreatedByGTE))
+	}
+	if i.CreatedByLT != nil {
+		predicates = append(predicates, skill.CreatedByLT(*i.CreatedByLT))
+	}
+	if i.CreatedByLTE != nil {
+		predicates = append(predicates, skill.CreatedByLTE(*i.CreatedByLTE))
+	}
+	if i.CreatedByIsNil {
+		predicates = append(predicates, skill.CreatedByIsNil())
+	}
+	if i.CreatedByNotNil {
+		predicates = append(predicates, skill.CreatedByNotNil())
+	}
+
+	switch len(predicates) {
+	case 0:
+		return nil, ErrEmptySkillWhereInput
+	case 1:
+		return predicates[0], nil
+	default:
+		return skill.And(predicates...), nil
+	}
+}
+
 // SystemWhereInput represents a where input for filtering System queries.
 type SystemWhereInput struct {
 	Predicates []predicate.System  `json:"-"`
@@ -8876,6 +10846,458 @@ func (i *ThreadWhereInput) P() (predicate.Thread, error) {
 		return predicates[0], nil
 	default:
 		return thread.And(predicates...), nil
+	}
+}
+
+// TokenTransactionWhereInput represents a where input for filtering TokenTransaction queries.
+type TokenTransactionWhereInput struct {
+	Predicates []predicate.TokenTransaction  `json:"-"`
+	Not        *TokenTransactionWhereInput   `json:"not,omitempty"`
+	Or         []*TokenTransactionWhereInput `json:"or,omitempty"`
+	And        []*TokenTransactionWhereInput `json:"and,omitempty"`
+
+	// "id" field predicates.
+	ID      *int  `json:"id,omitempty"`
+	IDNEQ   *int  `json:"idNEQ,omitempty"`
+	IDIn    []int `json:"idIn,omitempty"`
+	IDNotIn []int `json:"idNotIn,omitempty"`
+	IDGT    *int  `json:"idGT,omitempty"`
+	IDGTE   *int  `json:"idGTE,omitempty"`
+	IDLT    *int  `json:"idLT,omitempty"`
+	IDLTE   *int  `json:"idLTE,omitempty"`
+
+	// "created_at" field predicates.
+	CreatedAt      *time.Time  `json:"createdAt,omitempty"`
+	CreatedAtNEQ   *time.Time  `json:"createdAtNEQ,omitempty"`
+	CreatedAtIn    []time.Time `json:"createdAtIn,omitempty"`
+	CreatedAtNotIn []time.Time `json:"createdAtNotIn,omitempty"`
+	CreatedAtGT    *time.Time  `json:"createdAtGT,omitempty"`
+	CreatedAtGTE   *time.Time  `json:"createdAtGTE,omitempty"`
+	CreatedAtLT    *time.Time  `json:"createdAtLT,omitempty"`
+	CreatedAtLTE   *time.Time  `json:"createdAtLTE,omitempty"`
+
+	// "updated_at" field predicates.
+	UpdatedAt      *time.Time  `json:"updatedAt,omitempty"`
+	UpdatedAtNEQ   *time.Time  `json:"updatedAtNEQ,omitempty"`
+	UpdatedAtIn    []time.Time `json:"updatedAtIn,omitempty"`
+	UpdatedAtNotIn []time.Time `json:"updatedAtNotIn,omitempty"`
+	UpdatedAtGT    *time.Time  `json:"updatedAtGT,omitempty"`
+	UpdatedAtGTE   *time.Time  `json:"updatedAtGTE,omitempty"`
+	UpdatedAtLT    *time.Time  `json:"updatedAtLT,omitempty"`
+	UpdatedAtLTE   *time.Time  `json:"updatedAtLTE,omitempty"`
+
+	// "user_id" field predicates.
+	UserID      *int  `json:"userID,omitempty"`
+	UserIDNEQ   *int  `json:"userIDNEQ,omitempty"`
+	UserIDIn    []int `json:"userIDIn,omitempty"`
+	UserIDNotIn []int `json:"userIDNotIn,omitempty"`
+	UserIDGT    *int  `json:"userIDGT,omitempty"`
+	UserIDGTE   *int  `json:"userIDGTE,omitempty"`
+	UserIDLT    *int  `json:"userIDLT,omitempty"`
+	UserIDLTE   *int  `json:"userIDLTE,omitempty"`
+
+	// "amount" field predicates.
+	Amount      *int64  `json:"amount,omitempty"`
+	AmountNEQ   *int64  `json:"amountNEQ,omitempty"`
+	AmountIn    []int64 `json:"amountIn,omitempty"`
+	AmountNotIn []int64 `json:"amountNotIn,omitempty"`
+	AmountGT    *int64  `json:"amountGT,omitempty"`
+	AmountGTE   *int64  `json:"amountGTE,omitempty"`
+	AmountLT    *int64  `json:"amountLT,omitempty"`
+	AmountLTE   *int64  `json:"amountLTE,omitempty"`
+
+	// "balance_snapshot" field predicates.
+	BalanceSnapshot      *int64  `json:"balanceSnapshot,omitempty"`
+	BalanceSnapshotNEQ   *int64  `json:"balanceSnapshotNEQ,omitempty"`
+	BalanceSnapshotIn    []int64 `json:"balanceSnapshotIn,omitempty"`
+	BalanceSnapshotNotIn []int64 `json:"balanceSnapshotNotIn,omitempty"`
+	BalanceSnapshotGT    *int64  `json:"balanceSnapshotGT,omitempty"`
+	BalanceSnapshotGTE   *int64  `json:"balanceSnapshotGTE,omitempty"`
+	BalanceSnapshotLT    *int64  `json:"balanceSnapshotLT,omitempty"`
+	BalanceSnapshotLTE   *int64  `json:"balanceSnapshotLTE,omitempty"`
+
+	// "type" field predicates.
+	Type             *string  `json:"type,omitempty"`
+	TypeNEQ          *string  `json:"typeNEQ,omitempty"`
+	TypeIn           []string `json:"typeIn,omitempty"`
+	TypeNotIn        []string `json:"typeNotIn,omitempty"`
+	TypeGT           *string  `json:"typeGT,omitempty"`
+	TypeGTE          *string  `json:"typeGTE,omitempty"`
+	TypeLT           *string  `json:"typeLT,omitempty"`
+	TypeLTE          *string  `json:"typeLTE,omitempty"`
+	TypeContains     *string  `json:"typeContains,omitempty"`
+	TypeHasPrefix    *string  `json:"typeHasPrefix,omitempty"`
+	TypeHasSuffix    *string  `json:"typeHasSuffix,omitempty"`
+	TypeEqualFold    *string  `json:"typeEqualFold,omitempty"`
+	TypeContainsFold *string  `json:"typeContainsFold,omitempty"`
+
+	// "ref_type" field predicates.
+	RefType             *string  `json:"refType,omitempty"`
+	RefTypeNEQ          *string  `json:"refTypeNEQ,omitempty"`
+	RefTypeIn           []string `json:"refTypeIn,omitempty"`
+	RefTypeNotIn        []string `json:"refTypeNotIn,omitempty"`
+	RefTypeGT           *string  `json:"refTypeGT,omitempty"`
+	RefTypeGTE          *string  `json:"refTypeGTE,omitempty"`
+	RefTypeLT           *string  `json:"refTypeLT,omitempty"`
+	RefTypeLTE          *string  `json:"refTypeLTE,omitempty"`
+	RefTypeContains     *string  `json:"refTypeContains,omitempty"`
+	RefTypeHasPrefix    *string  `json:"refTypeHasPrefix,omitempty"`
+	RefTypeHasSuffix    *string  `json:"refTypeHasSuffix,omitempty"`
+	RefTypeIsNil        bool     `json:"refTypeIsNil,omitempty"`
+	RefTypeNotNil       bool     `json:"refTypeNotNil,omitempty"`
+	RefTypeEqualFold    *string  `json:"refTypeEqualFold,omitempty"`
+	RefTypeContainsFold *string  `json:"refTypeContainsFold,omitempty"`
+
+	// "ref_id" field predicates.
+	RefID       *int  `json:"refID,omitempty"`
+	RefIDNEQ    *int  `json:"refIDNEQ,omitempty"`
+	RefIDIn     []int `json:"refIDIn,omitempty"`
+	RefIDNotIn  []int `json:"refIDNotIn,omitempty"`
+	RefIDGT     *int  `json:"refIDGT,omitempty"`
+	RefIDGTE    *int  `json:"refIDGTE,omitempty"`
+	RefIDLT     *int  `json:"refIDLT,omitempty"`
+	RefIDLTE    *int  `json:"refIDLTE,omitempty"`
+	RefIDIsNil  bool  `json:"refIDIsNil,omitempty"`
+	RefIDNotNil bool  `json:"refIDNotNil,omitempty"`
+}
+
+// AddPredicates adds custom predicates to the where input to be used during the filtering phase.
+func (i *TokenTransactionWhereInput) AddPredicates(predicates ...predicate.TokenTransaction) {
+	i.Predicates = append(i.Predicates, predicates...)
+}
+
+// Filter applies the TokenTransactionWhereInput filter on the TokenTransactionQuery builder.
+func (i *TokenTransactionWhereInput) Filter(q *TokenTransactionQuery) (*TokenTransactionQuery, error) {
+	if i == nil {
+		return q, nil
+	}
+	p, err := i.P()
+	if err != nil {
+		if err == ErrEmptyTokenTransactionWhereInput {
+			return q, nil
+		}
+		return nil, err
+	}
+	return q.Where(p), nil
+}
+
+// ErrEmptyTokenTransactionWhereInput is returned in case the TokenTransactionWhereInput is empty.
+var ErrEmptyTokenTransactionWhereInput = errors.New("ent: empty predicate TokenTransactionWhereInput")
+
+// P returns a predicate for filtering tokentransactions.
+// An error is returned if the input is empty or invalid.
+func (i *TokenTransactionWhereInput) P() (predicate.TokenTransaction, error) {
+	var predicates []predicate.TokenTransaction
+	if i.Not != nil {
+		p, err := i.Not.P()
+		if err != nil {
+			return nil, fmt.Errorf("%w: field 'not'", err)
+		}
+		predicates = append(predicates, tokentransaction.Not(p))
+	}
+	switch n := len(i.Or); {
+	case n == 1:
+		p, err := i.Or[0].P()
+		if err != nil {
+			return nil, fmt.Errorf("%w: field 'or'", err)
+		}
+		predicates = append(predicates, p)
+	case n > 1:
+		or := make([]predicate.TokenTransaction, 0, n)
+		for _, w := range i.Or {
+			p, err := w.P()
+			if err != nil {
+				return nil, fmt.Errorf("%w: field 'or'", err)
+			}
+			or = append(or, p)
+		}
+		predicates = append(predicates, tokentransaction.Or(or...))
+	}
+	switch n := len(i.And); {
+	case n == 1:
+		p, err := i.And[0].P()
+		if err != nil {
+			return nil, fmt.Errorf("%w: field 'and'", err)
+		}
+		predicates = append(predicates, p)
+	case n > 1:
+		and := make([]predicate.TokenTransaction, 0, n)
+		for _, w := range i.And {
+			p, err := w.P()
+			if err != nil {
+				return nil, fmt.Errorf("%w: field 'and'", err)
+			}
+			and = append(and, p)
+		}
+		predicates = append(predicates, tokentransaction.And(and...))
+	}
+	predicates = append(predicates, i.Predicates...)
+	if i.ID != nil {
+		predicates = append(predicates, tokentransaction.IDEQ(*i.ID))
+	}
+	if i.IDNEQ != nil {
+		predicates = append(predicates, tokentransaction.IDNEQ(*i.IDNEQ))
+	}
+	if len(i.IDIn) > 0 {
+		predicates = append(predicates, tokentransaction.IDIn(i.IDIn...))
+	}
+	if len(i.IDNotIn) > 0 {
+		predicates = append(predicates, tokentransaction.IDNotIn(i.IDNotIn...))
+	}
+	if i.IDGT != nil {
+		predicates = append(predicates, tokentransaction.IDGT(*i.IDGT))
+	}
+	if i.IDGTE != nil {
+		predicates = append(predicates, tokentransaction.IDGTE(*i.IDGTE))
+	}
+	if i.IDLT != nil {
+		predicates = append(predicates, tokentransaction.IDLT(*i.IDLT))
+	}
+	if i.IDLTE != nil {
+		predicates = append(predicates, tokentransaction.IDLTE(*i.IDLTE))
+	}
+	if i.CreatedAt != nil {
+		predicates = append(predicates, tokentransaction.CreatedAtEQ(*i.CreatedAt))
+	}
+	if i.CreatedAtNEQ != nil {
+		predicates = append(predicates, tokentransaction.CreatedAtNEQ(*i.CreatedAtNEQ))
+	}
+	if len(i.CreatedAtIn) > 0 {
+		predicates = append(predicates, tokentransaction.CreatedAtIn(i.CreatedAtIn...))
+	}
+	if len(i.CreatedAtNotIn) > 0 {
+		predicates = append(predicates, tokentransaction.CreatedAtNotIn(i.CreatedAtNotIn...))
+	}
+	if i.CreatedAtGT != nil {
+		predicates = append(predicates, tokentransaction.CreatedAtGT(*i.CreatedAtGT))
+	}
+	if i.CreatedAtGTE != nil {
+		predicates = append(predicates, tokentransaction.CreatedAtGTE(*i.CreatedAtGTE))
+	}
+	if i.CreatedAtLT != nil {
+		predicates = append(predicates, tokentransaction.CreatedAtLT(*i.CreatedAtLT))
+	}
+	if i.CreatedAtLTE != nil {
+		predicates = append(predicates, tokentransaction.CreatedAtLTE(*i.CreatedAtLTE))
+	}
+	if i.UpdatedAt != nil {
+		predicates = append(predicates, tokentransaction.UpdatedAtEQ(*i.UpdatedAt))
+	}
+	if i.UpdatedAtNEQ != nil {
+		predicates = append(predicates, tokentransaction.UpdatedAtNEQ(*i.UpdatedAtNEQ))
+	}
+	if len(i.UpdatedAtIn) > 0 {
+		predicates = append(predicates, tokentransaction.UpdatedAtIn(i.UpdatedAtIn...))
+	}
+	if len(i.UpdatedAtNotIn) > 0 {
+		predicates = append(predicates, tokentransaction.UpdatedAtNotIn(i.UpdatedAtNotIn...))
+	}
+	if i.UpdatedAtGT != nil {
+		predicates = append(predicates, tokentransaction.UpdatedAtGT(*i.UpdatedAtGT))
+	}
+	if i.UpdatedAtGTE != nil {
+		predicates = append(predicates, tokentransaction.UpdatedAtGTE(*i.UpdatedAtGTE))
+	}
+	if i.UpdatedAtLT != nil {
+		predicates = append(predicates, tokentransaction.UpdatedAtLT(*i.UpdatedAtLT))
+	}
+	if i.UpdatedAtLTE != nil {
+		predicates = append(predicates, tokentransaction.UpdatedAtLTE(*i.UpdatedAtLTE))
+	}
+	if i.UserID != nil {
+		predicates = append(predicates, tokentransaction.UserIDEQ(*i.UserID))
+	}
+	if i.UserIDNEQ != nil {
+		predicates = append(predicates, tokentransaction.UserIDNEQ(*i.UserIDNEQ))
+	}
+	if len(i.UserIDIn) > 0 {
+		predicates = append(predicates, tokentransaction.UserIDIn(i.UserIDIn...))
+	}
+	if len(i.UserIDNotIn) > 0 {
+		predicates = append(predicates, tokentransaction.UserIDNotIn(i.UserIDNotIn...))
+	}
+	if i.UserIDGT != nil {
+		predicates = append(predicates, tokentransaction.UserIDGT(*i.UserIDGT))
+	}
+	if i.UserIDGTE != nil {
+		predicates = append(predicates, tokentransaction.UserIDGTE(*i.UserIDGTE))
+	}
+	if i.UserIDLT != nil {
+		predicates = append(predicates, tokentransaction.UserIDLT(*i.UserIDLT))
+	}
+	if i.UserIDLTE != nil {
+		predicates = append(predicates, tokentransaction.UserIDLTE(*i.UserIDLTE))
+	}
+	if i.Amount != nil {
+		predicates = append(predicates, tokentransaction.AmountEQ(*i.Amount))
+	}
+	if i.AmountNEQ != nil {
+		predicates = append(predicates, tokentransaction.AmountNEQ(*i.AmountNEQ))
+	}
+	if len(i.AmountIn) > 0 {
+		predicates = append(predicates, tokentransaction.AmountIn(i.AmountIn...))
+	}
+	if len(i.AmountNotIn) > 0 {
+		predicates = append(predicates, tokentransaction.AmountNotIn(i.AmountNotIn...))
+	}
+	if i.AmountGT != nil {
+		predicates = append(predicates, tokentransaction.AmountGT(*i.AmountGT))
+	}
+	if i.AmountGTE != nil {
+		predicates = append(predicates, tokentransaction.AmountGTE(*i.AmountGTE))
+	}
+	if i.AmountLT != nil {
+		predicates = append(predicates, tokentransaction.AmountLT(*i.AmountLT))
+	}
+	if i.AmountLTE != nil {
+		predicates = append(predicates, tokentransaction.AmountLTE(*i.AmountLTE))
+	}
+	if i.BalanceSnapshot != nil {
+		predicates = append(predicates, tokentransaction.BalanceSnapshotEQ(*i.BalanceSnapshot))
+	}
+	if i.BalanceSnapshotNEQ != nil {
+		predicates = append(predicates, tokentransaction.BalanceSnapshotNEQ(*i.BalanceSnapshotNEQ))
+	}
+	if len(i.BalanceSnapshotIn) > 0 {
+		predicates = append(predicates, tokentransaction.BalanceSnapshotIn(i.BalanceSnapshotIn...))
+	}
+	if len(i.BalanceSnapshotNotIn) > 0 {
+		predicates = append(predicates, tokentransaction.BalanceSnapshotNotIn(i.BalanceSnapshotNotIn...))
+	}
+	if i.BalanceSnapshotGT != nil {
+		predicates = append(predicates, tokentransaction.BalanceSnapshotGT(*i.BalanceSnapshotGT))
+	}
+	if i.BalanceSnapshotGTE != nil {
+		predicates = append(predicates, tokentransaction.BalanceSnapshotGTE(*i.BalanceSnapshotGTE))
+	}
+	if i.BalanceSnapshotLT != nil {
+		predicates = append(predicates, tokentransaction.BalanceSnapshotLT(*i.BalanceSnapshotLT))
+	}
+	if i.BalanceSnapshotLTE != nil {
+		predicates = append(predicates, tokentransaction.BalanceSnapshotLTE(*i.BalanceSnapshotLTE))
+	}
+	if i.Type != nil {
+		predicates = append(predicates, tokentransaction.TypeEQ(*i.Type))
+	}
+	if i.TypeNEQ != nil {
+		predicates = append(predicates, tokentransaction.TypeNEQ(*i.TypeNEQ))
+	}
+	if len(i.TypeIn) > 0 {
+		predicates = append(predicates, tokentransaction.TypeIn(i.TypeIn...))
+	}
+	if len(i.TypeNotIn) > 0 {
+		predicates = append(predicates, tokentransaction.TypeNotIn(i.TypeNotIn...))
+	}
+	if i.TypeGT != nil {
+		predicates = append(predicates, tokentransaction.TypeGT(*i.TypeGT))
+	}
+	if i.TypeGTE != nil {
+		predicates = append(predicates, tokentransaction.TypeGTE(*i.TypeGTE))
+	}
+	if i.TypeLT != nil {
+		predicates = append(predicates, tokentransaction.TypeLT(*i.TypeLT))
+	}
+	if i.TypeLTE != nil {
+		predicates = append(predicates, tokentransaction.TypeLTE(*i.TypeLTE))
+	}
+	if i.TypeContains != nil {
+		predicates = append(predicates, tokentransaction.TypeContains(*i.TypeContains))
+	}
+	if i.TypeHasPrefix != nil {
+		predicates = append(predicates, tokentransaction.TypeHasPrefix(*i.TypeHasPrefix))
+	}
+	if i.TypeHasSuffix != nil {
+		predicates = append(predicates, tokentransaction.TypeHasSuffix(*i.TypeHasSuffix))
+	}
+	if i.TypeEqualFold != nil {
+		predicates = append(predicates, tokentransaction.TypeEqualFold(*i.TypeEqualFold))
+	}
+	if i.TypeContainsFold != nil {
+		predicates = append(predicates, tokentransaction.TypeContainsFold(*i.TypeContainsFold))
+	}
+	if i.RefType != nil {
+		predicates = append(predicates, tokentransaction.RefTypeEQ(*i.RefType))
+	}
+	if i.RefTypeNEQ != nil {
+		predicates = append(predicates, tokentransaction.RefTypeNEQ(*i.RefTypeNEQ))
+	}
+	if len(i.RefTypeIn) > 0 {
+		predicates = append(predicates, tokentransaction.RefTypeIn(i.RefTypeIn...))
+	}
+	if len(i.RefTypeNotIn) > 0 {
+		predicates = append(predicates, tokentransaction.RefTypeNotIn(i.RefTypeNotIn...))
+	}
+	if i.RefTypeGT != nil {
+		predicates = append(predicates, tokentransaction.RefTypeGT(*i.RefTypeGT))
+	}
+	if i.RefTypeGTE != nil {
+		predicates = append(predicates, tokentransaction.RefTypeGTE(*i.RefTypeGTE))
+	}
+	if i.RefTypeLT != nil {
+		predicates = append(predicates, tokentransaction.RefTypeLT(*i.RefTypeLT))
+	}
+	if i.RefTypeLTE != nil {
+		predicates = append(predicates, tokentransaction.RefTypeLTE(*i.RefTypeLTE))
+	}
+	if i.RefTypeContains != nil {
+		predicates = append(predicates, tokentransaction.RefTypeContains(*i.RefTypeContains))
+	}
+	if i.RefTypeHasPrefix != nil {
+		predicates = append(predicates, tokentransaction.RefTypeHasPrefix(*i.RefTypeHasPrefix))
+	}
+	if i.RefTypeHasSuffix != nil {
+		predicates = append(predicates, tokentransaction.RefTypeHasSuffix(*i.RefTypeHasSuffix))
+	}
+	if i.RefTypeIsNil {
+		predicates = append(predicates, tokentransaction.RefTypeIsNil())
+	}
+	if i.RefTypeNotNil {
+		predicates = append(predicates, tokentransaction.RefTypeNotNil())
+	}
+	if i.RefTypeEqualFold != nil {
+		predicates = append(predicates, tokentransaction.RefTypeEqualFold(*i.RefTypeEqualFold))
+	}
+	if i.RefTypeContainsFold != nil {
+		predicates = append(predicates, tokentransaction.RefTypeContainsFold(*i.RefTypeContainsFold))
+	}
+	if i.RefID != nil {
+		predicates = append(predicates, tokentransaction.RefIDEQ(*i.RefID))
+	}
+	if i.RefIDNEQ != nil {
+		predicates = append(predicates, tokentransaction.RefIDNEQ(*i.RefIDNEQ))
+	}
+	if len(i.RefIDIn) > 0 {
+		predicates = append(predicates, tokentransaction.RefIDIn(i.RefIDIn...))
+	}
+	if len(i.RefIDNotIn) > 0 {
+		predicates = append(predicates, tokentransaction.RefIDNotIn(i.RefIDNotIn...))
+	}
+	if i.RefIDGT != nil {
+		predicates = append(predicates, tokentransaction.RefIDGT(*i.RefIDGT))
+	}
+	if i.RefIDGTE != nil {
+		predicates = append(predicates, tokentransaction.RefIDGTE(*i.RefIDGTE))
+	}
+	if i.RefIDLT != nil {
+		predicates = append(predicates, tokentransaction.RefIDLT(*i.RefIDLT))
+	}
+	if i.RefIDLTE != nil {
+		predicates = append(predicates, tokentransaction.RefIDLTE(*i.RefIDLTE))
+	}
+	if i.RefIDIsNil {
+		predicates = append(predicates, tokentransaction.RefIDIsNil())
+	}
+	if i.RefIDNotNil {
+		predicates = append(predicates, tokentransaction.RefIDNotNil())
+	}
+
+	switch len(predicates) {
+	case 0:
+		return nil, ErrEmptyTokenTransactionWhereInput
+	case 1:
+		return predicates[0], nil
+	default:
+		return tokentransaction.And(predicates...), nil
 	}
 }
 
@@ -10425,6 +12847,46 @@ type UserWhereInput struct {
 	LastNameEqualFold    *string  `json:"lastNameEqualFold,omitempty"`
 	LastNameContainsFold *string  `json:"lastNameContainsFold,omitempty"`
 
+	// "nickname" field predicates.
+	Nickname             *string  `json:"nickname,omitempty"`
+	NicknameNEQ          *string  `json:"nicknameNEQ,omitempty"`
+	NicknameIn           []string `json:"nicknameIn,omitempty"`
+	NicknameNotIn        []string `json:"nicknameNotIn,omitempty"`
+	NicknameGT           *string  `json:"nicknameGT,omitempty"`
+	NicknameGTE          *string  `json:"nicknameGTE,omitempty"`
+	NicknameLT           *string  `json:"nicknameLT,omitempty"`
+	NicknameLTE          *string  `json:"nicknameLTE,omitempty"`
+	NicknameContains     *string  `json:"nicknameContains,omitempty"`
+	NicknameHasPrefix    *string  `json:"nicknameHasPrefix,omitempty"`
+	NicknameHasSuffix    *string  `json:"nicknameHasSuffix,omitempty"`
+	NicknameEqualFold    *string  `json:"nicknameEqualFold,omitempty"`
+	NicknameContainsFold *string  `json:"nicknameContainsFold,omitempty"`
+
+	// "token_balance" field predicates.
+	TokenBalance      *int64  `json:"tokenBalance,omitempty"`
+	TokenBalanceNEQ   *int64  `json:"tokenBalanceNEQ,omitempty"`
+	TokenBalanceIn    []int64 `json:"tokenBalanceIn,omitempty"`
+	TokenBalanceNotIn []int64 `json:"tokenBalanceNotIn,omitempty"`
+	TokenBalanceGT    *int64  `json:"tokenBalanceGT,omitempty"`
+	TokenBalanceGTE   *int64  `json:"tokenBalanceGTE,omitempty"`
+	TokenBalanceLT    *int64  `json:"tokenBalanceLT,omitempty"`
+	TokenBalanceLTE   *int64  `json:"tokenBalanceLTE,omitempty"`
+
+	// "phone" field predicates.
+	Phone             *string  `json:"phone,omitempty"`
+	PhoneNEQ          *string  `json:"phoneNEQ,omitempty"`
+	PhoneIn           []string `json:"phoneIn,omitempty"`
+	PhoneNotIn        []string `json:"phoneNotIn,omitempty"`
+	PhoneGT           *string  `json:"phoneGT,omitempty"`
+	PhoneGTE          *string  `json:"phoneGTE,omitempty"`
+	PhoneLT           *string  `json:"phoneLT,omitempty"`
+	PhoneLTE          *string  `json:"phoneLTE,omitempty"`
+	PhoneContains     *string  `json:"phoneContains,omitempty"`
+	PhoneHasPrefix    *string  `json:"phoneHasPrefix,omitempty"`
+	PhoneHasSuffix    *string  `json:"phoneHasSuffix,omitempty"`
+	PhoneEqualFold    *string  `json:"phoneEqualFold,omitempty"`
+	PhoneContainsFold *string  `json:"phoneContainsFold,omitempty"`
+
 	// "avatar" field predicates.
 	Avatar             *string  `json:"avatar,omitempty"`
 	AvatarNEQ          *string  `json:"avatarNEQ,omitempty"`
@@ -10824,6 +13286,108 @@ func (i *UserWhereInput) P() (predicate.User, error) {
 	}
 	if i.LastNameContainsFold != nil {
 		predicates = append(predicates, user.LastNameContainsFold(*i.LastNameContainsFold))
+	}
+	if i.Nickname != nil {
+		predicates = append(predicates, user.NicknameEQ(*i.Nickname))
+	}
+	if i.NicknameNEQ != nil {
+		predicates = append(predicates, user.NicknameNEQ(*i.NicknameNEQ))
+	}
+	if len(i.NicknameIn) > 0 {
+		predicates = append(predicates, user.NicknameIn(i.NicknameIn...))
+	}
+	if len(i.NicknameNotIn) > 0 {
+		predicates = append(predicates, user.NicknameNotIn(i.NicknameNotIn...))
+	}
+	if i.NicknameGT != nil {
+		predicates = append(predicates, user.NicknameGT(*i.NicknameGT))
+	}
+	if i.NicknameGTE != nil {
+		predicates = append(predicates, user.NicknameGTE(*i.NicknameGTE))
+	}
+	if i.NicknameLT != nil {
+		predicates = append(predicates, user.NicknameLT(*i.NicknameLT))
+	}
+	if i.NicknameLTE != nil {
+		predicates = append(predicates, user.NicknameLTE(*i.NicknameLTE))
+	}
+	if i.NicknameContains != nil {
+		predicates = append(predicates, user.NicknameContains(*i.NicknameContains))
+	}
+	if i.NicknameHasPrefix != nil {
+		predicates = append(predicates, user.NicknameHasPrefix(*i.NicknameHasPrefix))
+	}
+	if i.NicknameHasSuffix != nil {
+		predicates = append(predicates, user.NicknameHasSuffix(*i.NicknameHasSuffix))
+	}
+	if i.NicknameEqualFold != nil {
+		predicates = append(predicates, user.NicknameEqualFold(*i.NicknameEqualFold))
+	}
+	if i.NicknameContainsFold != nil {
+		predicates = append(predicates, user.NicknameContainsFold(*i.NicknameContainsFold))
+	}
+	if i.TokenBalance != nil {
+		predicates = append(predicates, user.TokenBalanceEQ(*i.TokenBalance))
+	}
+	if i.TokenBalanceNEQ != nil {
+		predicates = append(predicates, user.TokenBalanceNEQ(*i.TokenBalanceNEQ))
+	}
+	if len(i.TokenBalanceIn) > 0 {
+		predicates = append(predicates, user.TokenBalanceIn(i.TokenBalanceIn...))
+	}
+	if len(i.TokenBalanceNotIn) > 0 {
+		predicates = append(predicates, user.TokenBalanceNotIn(i.TokenBalanceNotIn...))
+	}
+	if i.TokenBalanceGT != nil {
+		predicates = append(predicates, user.TokenBalanceGT(*i.TokenBalanceGT))
+	}
+	if i.TokenBalanceGTE != nil {
+		predicates = append(predicates, user.TokenBalanceGTE(*i.TokenBalanceGTE))
+	}
+	if i.TokenBalanceLT != nil {
+		predicates = append(predicates, user.TokenBalanceLT(*i.TokenBalanceLT))
+	}
+	if i.TokenBalanceLTE != nil {
+		predicates = append(predicates, user.TokenBalanceLTE(*i.TokenBalanceLTE))
+	}
+	if i.Phone != nil {
+		predicates = append(predicates, user.PhoneEQ(*i.Phone))
+	}
+	if i.PhoneNEQ != nil {
+		predicates = append(predicates, user.PhoneNEQ(*i.PhoneNEQ))
+	}
+	if len(i.PhoneIn) > 0 {
+		predicates = append(predicates, user.PhoneIn(i.PhoneIn...))
+	}
+	if len(i.PhoneNotIn) > 0 {
+		predicates = append(predicates, user.PhoneNotIn(i.PhoneNotIn...))
+	}
+	if i.PhoneGT != nil {
+		predicates = append(predicates, user.PhoneGT(*i.PhoneGT))
+	}
+	if i.PhoneGTE != nil {
+		predicates = append(predicates, user.PhoneGTE(*i.PhoneGTE))
+	}
+	if i.PhoneLT != nil {
+		predicates = append(predicates, user.PhoneLT(*i.PhoneLT))
+	}
+	if i.PhoneLTE != nil {
+		predicates = append(predicates, user.PhoneLTE(*i.PhoneLTE))
+	}
+	if i.PhoneContains != nil {
+		predicates = append(predicates, user.PhoneContains(*i.PhoneContains))
+	}
+	if i.PhoneHasPrefix != nil {
+		predicates = append(predicates, user.PhoneHasPrefix(*i.PhoneHasPrefix))
+	}
+	if i.PhoneHasSuffix != nil {
+		predicates = append(predicates, user.PhoneHasSuffix(*i.PhoneHasSuffix))
+	}
+	if i.PhoneEqualFold != nil {
+		predicates = append(predicates, user.PhoneEqualFold(*i.PhoneEqualFold))
+	}
+	if i.PhoneContainsFold != nil {
+		predicates = append(predicates, user.PhoneContainsFold(*i.PhoneContainsFold))
 	}
 	if i.Avatar != nil {
 		predicates = append(predicates, user.AvatarEQ(*i.Avatar))
@@ -11580,5 +14144,275 @@ func (i *UserRoleWhereInput) P() (predicate.UserRole, error) {
 		return predicates[0], nil
 	default:
 		return userrole.And(predicates...), nil
+	}
+}
+
+// UserSkillWhereInput represents a where input for filtering UserSkill queries.
+type UserSkillWhereInput struct {
+	Predicates []predicate.UserSkill  `json:"-"`
+	Not        *UserSkillWhereInput   `json:"not,omitempty"`
+	Or         []*UserSkillWhereInput `json:"or,omitempty"`
+	And        []*UserSkillWhereInput `json:"and,omitempty"`
+
+	// "id" field predicates.
+	ID      *int  `json:"id,omitempty"`
+	IDNEQ   *int  `json:"idNEQ,omitempty"`
+	IDIn    []int `json:"idIn,omitempty"`
+	IDNotIn []int `json:"idNotIn,omitempty"`
+	IDGT    *int  `json:"idGT,omitempty"`
+	IDGTE   *int  `json:"idGTE,omitempty"`
+	IDLT    *int  `json:"idLT,omitempty"`
+	IDLTE   *int  `json:"idLTE,omitempty"`
+
+	// "created_at" field predicates.
+	CreatedAt      *time.Time  `json:"createdAt,omitempty"`
+	CreatedAtNEQ   *time.Time  `json:"createdAtNEQ,omitempty"`
+	CreatedAtIn    []time.Time `json:"createdAtIn,omitempty"`
+	CreatedAtNotIn []time.Time `json:"createdAtNotIn,omitempty"`
+	CreatedAtGT    *time.Time  `json:"createdAtGT,omitempty"`
+	CreatedAtGTE   *time.Time  `json:"createdAtGTE,omitempty"`
+	CreatedAtLT    *time.Time  `json:"createdAtLT,omitempty"`
+	CreatedAtLTE   *time.Time  `json:"createdAtLTE,omitempty"`
+
+	// "updated_at" field predicates.
+	UpdatedAt      *time.Time  `json:"updatedAt,omitempty"`
+	UpdatedAtNEQ   *time.Time  `json:"updatedAtNEQ,omitempty"`
+	UpdatedAtIn    []time.Time `json:"updatedAtIn,omitempty"`
+	UpdatedAtNotIn []time.Time `json:"updatedAtNotIn,omitempty"`
+	UpdatedAtGT    *time.Time  `json:"updatedAtGT,omitempty"`
+	UpdatedAtGTE   *time.Time  `json:"updatedAtGTE,omitempty"`
+	UpdatedAtLT    *time.Time  `json:"updatedAtLT,omitempty"`
+	UpdatedAtLTE   *time.Time  `json:"updatedAtLTE,omitempty"`
+
+	// "user_id" field predicates.
+	UserID      *int  `json:"userID,omitempty"`
+	UserIDNEQ   *int  `json:"userIDNEQ,omitempty"`
+	UserIDIn    []int `json:"userIDIn,omitempty"`
+	UserIDNotIn []int `json:"userIDNotIn,omitempty"`
+	UserIDGT    *int  `json:"userIDGT,omitempty"`
+	UserIDGTE   *int  `json:"userIDGTE,omitempty"`
+	UserIDLT    *int  `json:"userIDLT,omitempty"`
+	UserIDLTE   *int  `json:"userIDLTE,omitempty"`
+
+	// "skill_id" field predicates.
+	SkillID      *int  `json:"skillID,omitempty"`
+	SkillIDNEQ   *int  `json:"skillIDNEQ,omitempty"`
+	SkillIDIn    []int `json:"skillIDIn,omitempty"`
+	SkillIDNotIn []int `json:"skillIDNotIn,omitempty"`
+	SkillIDGT    *int  `json:"skillIDGT,omitempty"`
+	SkillIDGTE   *int  `json:"skillIDGTE,omitempty"`
+	SkillIDLT    *int  `json:"skillIDLT,omitempty"`
+	SkillIDLTE   *int  `json:"skillIDLTE,omitempty"`
+
+	// "enabled" field predicates.
+	Enabled    *bool `json:"enabled,omitempty"`
+	EnabledNEQ *bool `json:"enabledNEQ,omitempty"`
+}
+
+// AddPredicates adds custom predicates to the where input to be used during the filtering phase.
+func (i *UserSkillWhereInput) AddPredicates(predicates ...predicate.UserSkill) {
+	i.Predicates = append(i.Predicates, predicates...)
+}
+
+// Filter applies the UserSkillWhereInput filter on the UserSkillQuery builder.
+func (i *UserSkillWhereInput) Filter(q *UserSkillQuery) (*UserSkillQuery, error) {
+	if i == nil {
+		return q, nil
+	}
+	p, err := i.P()
+	if err != nil {
+		if err == ErrEmptyUserSkillWhereInput {
+			return q, nil
+		}
+		return nil, err
+	}
+	return q.Where(p), nil
+}
+
+// ErrEmptyUserSkillWhereInput is returned in case the UserSkillWhereInput is empty.
+var ErrEmptyUserSkillWhereInput = errors.New("ent: empty predicate UserSkillWhereInput")
+
+// P returns a predicate for filtering userskills.
+// An error is returned if the input is empty or invalid.
+func (i *UserSkillWhereInput) P() (predicate.UserSkill, error) {
+	var predicates []predicate.UserSkill
+	if i.Not != nil {
+		p, err := i.Not.P()
+		if err != nil {
+			return nil, fmt.Errorf("%w: field 'not'", err)
+		}
+		predicates = append(predicates, userskill.Not(p))
+	}
+	switch n := len(i.Or); {
+	case n == 1:
+		p, err := i.Or[0].P()
+		if err != nil {
+			return nil, fmt.Errorf("%w: field 'or'", err)
+		}
+		predicates = append(predicates, p)
+	case n > 1:
+		or := make([]predicate.UserSkill, 0, n)
+		for _, w := range i.Or {
+			p, err := w.P()
+			if err != nil {
+				return nil, fmt.Errorf("%w: field 'or'", err)
+			}
+			or = append(or, p)
+		}
+		predicates = append(predicates, userskill.Or(or...))
+	}
+	switch n := len(i.And); {
+	case n == 1:
+		p, err := i.And[0].P()
+		if err != nil {
+			return nil, fmt.Errorf("%w: field 'and'", err)
+		}
+		predicates = append(predicates, p)
+	case n > 1:
+		and := make([]predicate.UserSkill, 0, n)
+		for _, w := range i.And {
+			p, err := w.P()
+			if err != nil {
+				return nil, fmt.Errorf("%w: field 'and'", err)
+			}
+			and = append(and, p)
+		}
+		predicates = append(predicates, userskill.And(and...))
+	}
+	predicates = append(predicates, i.Predicates...)
+	if i.ID != nil {
+		predicates = append(predicates, userskill.IDEQ(*i.ID))
+	}
+	if i.IDNEQ != nil {
+		predicates = append(predicates, userskill.IDNEQ(*i.IDNEQ))
+	}
+	if len(i.IDIn) > 0 {
+		predicates = append(predicates, userskill.IDIn(i.IDIn...))
+	}
+	if len(i.IDNotIn) > 0 {
+		predicates = append(predicates, userskill.IDNotIn(i.IDNotIn...))
+	}
+	if i.IDGT != nil {
+		predicates = append(predicates, userskill.IDGT(*i.IDGT))
+	}
+	if i.IDGTE != nil {
+		predicates = append(predicates, userskill.IDGTE(*i.IDGTE))
+	}
+	if i.IDLT != nil {
+		predicates = append(predicates, userskill.IDLT(*i.IDLT))
+	}
+	if i.IDLTE != nil {
+		predicates = append(predicates, userskill.IDLTE(*i.IDLTE))
+	}
+	if i.CreatedAt != nil {
+		predicates = append(predicates, userskill.CreatedAtEQ(*i.CreatedAt))
+	}
+	if i.CreatedAtNEQ != nil {
+		predicates = append(predicates, userskill.CreatedAtNEQ(*i.CreatedAtNEQ))
+	}
+	if len(i.CreatedAtIn) > 0 {
+		predicates = append(predicates, userskill.CreatedAtIn(i.CreatedAtIn...))
+	}
+	if len(i.CreatedAtNotIn) > 0 {
+		predicates = append(predicates, userskill.CreatedAtNotIn(i.CreatedAtNotIn...))
+	}
+	if i.CreatedAtGT != nil {
+		predicates = append(predicates, userskill.CreatedAtGT(*i.CreatedAtGT))
+	}
+	if i.CreatedAtGTE != nil {
+		predicates = append(predicates, userskill.CreatedAtGTE(*i.CreatedAtGTE))
+	}
+	if i.CreatedAtLT != nil {
+		predicates = append(predicates, userskill.CreatedAtLT(*i.CreatedAtLT))
+	}
+	if i.CreatedAtLTE != nil {
+		predicates = append(predicates, userskill.CreatedAtLTE(*i.CreatedAtLTE))
+	}
+	if i.UpdatedAt != nil {
+		predicates = append(predicates, userskill.UpdatedAtEQ(*i.UpdatedAt))
+	}
+	if i.UpdatedAtNEQ != nil {
+		predicates = append(predicates, userskill.UpdatedAtNEQ(*i.UpdatedAtNEQ))
+	}
+	if len(i.UpdatedAtIn) > 0 {
+		predicates = append(predicates, userskill.UpdatedAtIn(i.UpdatedAtIn...))
+	}
+	if len(i.UpdatedAtNotIn) > 0 {
+		predicates = append(predicates, userskill.UpdatedAtNotIn(i.UpdatedAtNotIn...))
+	}
+	if i.UpdatedAtGT != nil {
+		predicates = append(predicates, userskill.UpdatedAtGT(*i.UpdatedAtGT))
+	}
+	if i.UpdatedAtGTE != nil {
+		predicates = append(predicates, userskill.UpdatedAtGTE(*i.UpdatedAtGTE))
+	}
+	if i.UpdatedAtLT != nil {
+		predicates = append(predicates, userskill.UpdatedAtLT(*i.UpdatedAtLT))
+	}
+	if i.UpdatedAtLTE != nil {
+		predicates = append(predicates, userskill.UpdatedAtLTE(*i.UpdatedAtLTE))
+	}
+	if i.UserID != nil {
+		predicates = append(predicates, userskill.UserIDEQ(*i.UserID))
+	}
+	if i.UserIDNEQ != nil {
+		predicates = append(predicates, userskill.UserIDNEQ(*i.UserIDNEQ))
+	}
+	if len(i.UserIDIn) > 0 {
+		predicates = append(predicates, userskill.UserIDIn(i.UserIDIn...))
+	}
+	if len(i.UserIDNotIn) > 0 {
+		predicates = append(predicates, userskill.UserIDNotIn(i.UserIDNotIn...))
+	}
+	if i.UserIDGT != nil {
+		predicates = append(predicates, userskill.UserIDGT(*i.UserIDGT))
+	}
+	if i.UserIDGTE != nil {
+		predicates = append(predicates, userskill.UserIDGTE(*i.UserIDGTE))
+	}
+	if i.UserIDLT != nil {
+		predicates = append(predicates, userskill.UserIDLT(*i.UserIDLT))
+	}
+	if i.UserIDLTE != nil {
+		predicates = append(predicates, userskill.UserIDLTE(*i.UserIDLTE))
+	}
+	if i.SkillID != nil {
+		predicates = append(predicates, userskill.SkillIDEQ(*i.SkillID))
+	}
+	if i.SkillIDNEQ != nil {
+		predicates = append(predicates, userskill.SkillIDNEQ(*i.SkillIDNEQ))
+	}
+	if len(i.SkillIDIn) > 0 {
+		predicates = append(predicates, userskill.SkillIDIn(i.SkillIDIn...))
+	}
+	if len(i.SkillIDNotIn) > 0 {
+		predicates = append(predicates, userskill.SkillIDNotIn(i.SkillIDNotIn...))
+	}
+	if i.SkillIDGT != nil {
+		predicates = append(predicates, userskill.SkillIDGT(*i.SkillIDGT))
+	}
+	if i.SkillIDGTE != nil {
+		predicates = append(predicates, userskill.SkillIDGTE(*i.SkillIDGTE))
+	}
+	if i.SkillIDLT != nil {
+		predicates = append(predicates, userskill.SkillIDLT(*i.SkillIDLT))
+	}
+	if i.SkillIDLTE != nil {
+		predicates = append(predicates, userskill.SkillIDLTE(*i.SkillIDLTE))
+	}
+	if i.Enabled != nil {
+		predicates = append(predicates, userskill.EnabledEQ(*i.Enabled))
+	}
+	if i.EnabledNEQ != nil {
+		predicates = append(predicates, userskill.EnabledNEQ(*i.EnabledNEQ))
+	}
+
+	switch len(predicates) {
+	case 0:
+		return nil, ErrEmptyUserSkillWhereInput
+	case 1:
+		return predicates[0], nil
+	default:
+		return userskill.And(predicates...), nil
 	}
 }

@@ -24,8 +24,12 @@ type Tx struct {
 	ChannelOverrideTemplate *ChannelOverrideTemplateClient
 	// ChannelProbe is the client for interacting with the ChannelProbe builders.
 	ChannelProbe *ChannelProbeClient
+	// Conversation is the client for interacting with the Conversation builders.
+	Conversation *ConversationClient
 	// DataStorage is the client for interacting with the DataStorage builders.
 	DataStorage *DataStorageClient
+	// Message is the client for interacting with the Message builders.
+	Message *MessageClient
 	// Model is the client for interacting with the Model builders.
 	Model *ModelClient
 	// OIDCIdentity is the client for interacting with the OIDCIdentity builders.
@@ -44,10 +48,16 @@ type Tx struct {
 	RequestExecution *RequestExecutionClient
 	// Role is the client for interacting with the Role builders.
 	Role *RoleClient
+	// SharerApplication is the client for interacting with the SharerApplication builders.
+	SharerApplication *SharerApplicationClient
+	// Skill is the client for interacting with the Skill builders.
+	Skill *SkillClient
 	// System is the client for interacting with the System builders.
 	System *SystemClient
 	// Thread is the client for interacting with the Thread builders.
 	Thread *ThreadClient
+	// TokenTransaction is the client for interacting with the TokenTransaction builders.
+	TokenTransaction *TokenTransactionClient
 	// Trace is the client for interacting with the Trace builders.
 	Trace *TraceClient
 	// UsageLog is the client for interacting with the UsageLog builders.
@@ -58,6 +68,8 @@ type Tx struct {
 	UserProject *UserProjectClient
 	// UserRole is the client for interacting with the UserRole builders.
 	UserRole *UserRoleClient
+	// UserSkill is the client for interacting with the UserSkill builders.
+	UserSkill *UserSkillClient
 
 	// lazily loaded.
 	client     *Client
@@ -195,7 +207,9 @@ func (tx *Tx) init() {
 	tx.ChannelModelPriceVersion = NewChannelModelPriceVersionClient(tx.config)
 	tx.ChannelOverrideTemplate = NewChannelOverrideTemplateClient(tx.config)
 	tx.ChannelProbe = NewChannelProbeClient(tx.config)
+	tx.Conversation = NewConversationClient(tx.config)
 	tx.DataStorage = NewDataStorageClient(tx.config)
+	tx.Message = NewMessageClient(tx.config)
 	tx.Model = NewModelClient(tx.config)
 	tx.OIDCIdentity = NewOIDCIdentityClient(tx.config)
 	tx.Project = NewProjectClient(tx.config)
@@ -205,13 +219,17 @@ func (tx *Tx) init() {
 	tx.Request = NewRequestClient(tx.config)
 	tx.RequestExecution = NewRequestExecutionClient(tx.config)
 	tx.Role = NewRoleClient(tx.config)
+	tx.SharerApplication = NewSharerApplicationClient(tx.config)
+	tx.Skill = NewSkillClient(tx.config)
 	tx.System = NewSystemClient(tx.config)
 	tx.Thread = NewThreadClient(tx.config)
+	tx.TokenTransaction = NewTokenTransactionClient(tx.config)
 	tx.Trace = NewTraceClient(tx.config)
 	tx.UsageLog = NewUsageLogClient(tx.config)
 	tx.User = NewUserClient(tx.config)
 	tx.UserProject = NewUserProjectClient(tx.config)
 	tx.UserRole = NewUserRoleClient(tx.config)
+	tx.UserSkill = NewUserSkillClient(tx.config)
 }
 
 // txDriver wraps the given dialect.Tx with a nop dialect.Driver implementation.

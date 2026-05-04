@@ -11,7 +11,9 @@ import (
 	"github.com/looplj/axonhub/internal/ent/channelmodelprice"
 	"github.com/looplj/axonhub/internal/ent/channelmodelpriceversion"
 	"github.com/looplj/axonhub/internal/ent/channeloverridetemplate"
+	"github.com/looplj/axonhub/internal/ent/conversation"
 	"github.com/looplj/axonhub/internal/ent/datastorage"
+	"github.com/looplj/axonhub/internal/ent/message"
 	"github.com/looplj/axonhub/internal/ent/model"
 	"github.com/looplj/axonhub/internal/ent/oidcidentity"
 	"github.com/looplj/axonhub/internal/ent/project"
@@ -22,13 +24,17 @@ import (
 	"github.com/looplj/axonhub/internal/ent/requestexecution"
 	"github.com/looplj/axonhub/internal/ent/role"
 	"github.com/looplj/axonhub/internal/ent/schema"
+	"github.com/looplj/axonhub/internal/ent/sharerapplication"
+	"github.com/looplj/axonhub/internal/ent/skill"
 	"github.com/looplj/axonhub/internal/ent/system"
 	"github.com/looplj/axonhub/internal/ent/thread"
+	"github.com/looplj/axonhub/internal/ent/tokentransaction"
 	"github.com/looplj/axonhub/internal/ent/trace"
 	"github.com/looplj/axonhub/internal/ent/usagelog"
 	"github.com/looplj/axonhub/internal/ent/user"
 	"github.com/looplj/axonhub/internal/ent/userproject"
 	"github.com/looplj/axonhub/internal/ent/userrole"
+	"github.com/looplj/axonhub/internal/ent/userskill"
 	"github.com/looplj/axonhub/internal/objects"
 
 	"entgo.io/ent"
@@ -271,6 +277,35 @@ func init() {
 	channeloverridetemplateDescBodyOverrideOperations := channeloverridetemplateFields[6].Descriptor()
 	// channeloverridetemplate.DefaultBodyOverrideOperations holds the default value on creation for the body_override_operations field.
 	channeloverridetemplate.DefaultBodyOverrideOperations = channeloverridetemplateDescBodyOverrideOperations.Default.([]objects.OverrideOperation)
+	conversationMixin := schema.Conversation{}.Mixin()
+	conversationMixinHooks1 := conversationMixin[1].Hooks()
+	conversation.Hooks[0] = conversationMixinHooks1[0]
+	conversationMixinInters1 := conversationMixin[1].Interceptors()
+	conversation.Interceptors[0] = conversationMixinInters1[0]
+	conversationMixinFields0 := conversationMixin[0].Fields()
+	_ = conversationMixinFields0
+	conversationMixinFields1 := conversationMixin[1].Fields()
+	_ = conversationMixinFields1
+	conversationFields := schema.Conversation{}.Fields()
+	_ = conversationFields
+	// conversationDescCreatedAt is the schema descriptor for created_at field.
+	conversationDescCreatedAt := conversationMixinFields0[0].Descriptor()
+	// conversation.DefaultCreatedAt holds the default value on creation for the created_at field.
+	conversation.DefaultCreatedAt = conversationDescCreatedAt.Default.(func() time.Time)
+	// conversationDescUpdatedAt is the schema descriptor for updated_at field.
+	conversationDescUpdatedAt := conversationMixinFields0[1].Descriptor()
+	// conversation.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	conversation.DefaultUpdatedAt = conversationDescUpdatedAt.Default.(func() time.Time)
+	// conversation.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	conversation.UpdateDefaultUpdatedAt = conversationDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// conversationDescDeletedAt is the schema descriptor for deleted_at field.
+	conversationDescDeletedAt := conversationMixinFields1[0].Descriptor()
+	// conversation.DefaultDeletedAt holds the default value on creation for the deleted_at field.
+	conversation.DefaultDeletedAt = conversationDescDeletedAt.Default.(int)
+	// conversationDescTitle is the schema descriptor for title field.
+	conversationDescTitle := conversationFields[3].Descriptor()
+	// conversation.DefaultTitle holds the default value on creation for the title field.
+	conversation.DefaultTitle = conversationDescTitle.Default.(string)
 	datastorageMixin := schema.DataStorage{}.Mixin()
 	datastorage.Policy = privacy.NewPolicies(schema.DataStorage{})
 	datastorage.Hooks[0] = func(next ent.Mutator) ent.Mutator {
@@ -310,6 +345,35 @@ func init() {
 	datastorageDescPrimary := datastorageFields[2].Descriptor()
 	// datastorage.DefaultPrimary holds the default value on creation for the primary field.
 	datastorage.DefaultPrimary = datastorageDescPrimary.Default.(bool)
+	messageMixin := schema.Message{}.Mixin()
+	messageMixinHooks1 := messageMixin[1].Hooks()
+	message.Hooks[0] = messageMixinHooks1[0]
+	messageMixinInters1 := messageMixin[1].Interceptors()
+	message.Interceptors[0] = messageMixinInters1[0]
+	messageMixinFields0 := messageMixin[0].Fields()
+	_ = messageMixinFields0
+	messageMixinFields1 := messageMixin[1].Fields()
+	_ = messageMixinFields1
+	messageFields := schema.Message{}.Fields()
+	_ = messageFields
+	// messageDescCreatedAt is the schema descriptor for created_at field.
+	messageDescCreatedAt := messageMixinFields0[0].Descriptor()
+	// message.DefaultCreatedAt holds the default value on creation for the created_at field.
+	message.DefaultCreatedAt = messageDescCreatedAt.Default.(func() time.Time)
+	// messageDescUpdatedAt is the schema descriptor for updated_at field.
+	messageDescUpdatedAt := messageMixinFields0[1].Descriptor()
+	// message.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	message.DefaultUpdatedAt = messageDescUpdatedAt.Default.(func() time.Time)
+	// message.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	message.UpdateDefaultUpdatedAt = messageDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// messageDescDeletedAt is the schema descriptor for deleted_at field.
+	messageDescDeletedAt := messageMixinFields1[0].Descriptor()
+	// message.DefaultDeletedAt holds the default value on creation for the deleted_at field.
+	message.DefaultDeletedAt = messageDescDeletedAt.Default.(int)
+	// messageDescTokenUsage is the schema descriptor for token_usage field.
+	messageDescTokenUsage := messageFields[3].Descriptor()
+	// message.DefaultTokenUsage holds the default value on creation for the token_usage field.
+	message.DefaultTokenUsage = messageDescTokenUsage.Default.(int)
 	modelMixin := schema.Model{}.Mixin()
 	model.Policy = privacy.NewPolicies(schema.Model{})
 	model.Hooks[0] = func(next ent.Mutator) ent.Mutator {
@@ -652,6 +716,72 @@ func init() {
 	roleDescScopes := roleFields[3].Descriptor()
 	// role.DefaultScopes holds the default value on creation for the scopes field.
 	role.DefaultScopes = roleDescScopes.Default.([]string)
+	sharerapplicationMixin := schema.SharerApplication{}.Mixin()
+	sharerapplicationMixinHooks1 := sharerapplicationMixin[1].Hooks()
+	sharerapplication.Hooks[0] = sharerapplicationMixinHooks1[0]
+	sharerapplicationMixinInters1 := sharerapplicationMixin[1].Interceptors()
+	sharerapplication.Interceptors[0] = sharerapplicationMixinInters1[0]
+	sharerapplicationMixinFields0 := sharerapplicationMixin[0].Fields()
+	_ = sharerapplicationMixinFields0
+	sharerapplicationMixinFields1 := sharerapplicationMixin[1].Fields()
+	_ = sharerapplicationMixinFields1
+	sharerapplicationFields := schema.SharerApplication{}.Fields()
+	_ = sharerapplicationFields
+	// sharerapplicationDescCreatedAt is the schema descriptor for created_at field.
+	sharerapplicationDescCreatedAt := sharerapplicationMixinFields0[0].Descriptor()
+	// sharerapplication.DefaultCreatedAt holds the default value on creation for the created_at field.
+	sharerapplication.DefaultCreatedAt = sharerapplicationDescCreatedAt.Default.(func() time.Time)
+	// sharerapplicationDescUpdatedAt is the schema descriptor for updated_at field.
+	sharerapplicationDescUpdatedAt := sharerapplicationMixinFields0[1].Descriptor()
+	// sharerapplication.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	sharerapplication.DefaultUpdatedAt = sharerapplicationDescUpdatedAt.Default.(func() time.Time)
+	// sharerapplication.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	sharerapplication.UpdateDefaultUpdatedAt = sharerapplicationDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// sharerapplicationDescDeletedAt is the schema descriptor for deleted_at field.
+	sharerapplicationDescDeletedAt := sharerapplicationMixinFields1[0].Descriptor()
+	// sharerapplication.DefaultDeletedAt holds the default value on creation for the deleted_at field.
+	sharerapplication.DefaultDeletedAt = sharerapplicationDescDeletedAt.Default.(int)
+	skillMixin := schema.Skill{}.Mixin()
+	skillMixinHooks1 := skillMixin[1].Hooks()
+	skill.Hooks[0] = skillMixinHooks1[0]
+	skillMixinInters1 := skillMixin[1].Interceptors()
+	skill.Interceptors[0] = skillMixinInters1[0]
+	skillMixinFields0 := skillMixin[0].Fields()
+	_ = skillMixinFields0
+	skillMixinFields1 := skillMixin[1].Fields()
+	_ = skillMixinFields1
+	skillFields := schema.Skill{}.Fields()
+	_ = skillFields
+	// skillDescCreatedAt is the schema descriptor for created_at field.
+	skillDescCreatedAt := skillMixinFields0[0].Descriptor()
+	// skill.DefaultCreatedAt holds the default value on creation for the created_at field.
+	skill.DefaultCreatedAt = skillDescCreatedAt.Default.(func() time.Time)
+	// skillDescUpdatedAt is the schema descriptor for updated_at field.
+	skillDescUpdatedAt := skillMixinFields0[1].Descriptor()
+	// skill.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	skill.DefaultUpdatedAt = skillDescUpdatedAt.Default.(func() time.Time)
+	// skill.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	skill.UpdateDefaultUpdatedAt = skillDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// skillDescDeletedAt is the schema descriptor for deleted_at field.
+	skillDescDeletedAt := skillMixinFields1[0].Descriptor()
+	// skill.DefaultDeletedAt holds the default value on creation for the deleted_at field.
+	skill.DefaultDeletedAt = skillDescDeletedAt.Default.(int)
+	// skillDescDescription is the schema descriptor for description field.
+	skillDescDescription := skillFields[1].Descriptor()
+	// skill.DefaultDescription holds the default value on creation for the description field.
+	skill.DefaultDescription = skillDescDescription.Default.(string)
+	// skillDescIcon is the schema descriptor for icon field.
+	skillDescIcon := skillFields[2].Descriptor()
+	// skill.DefaultIcon holds the default value on creation for the icon field.
+	skill.DefaultIcon = skillDescIcon.Default.(string)
+	// skillDescCategory is the schema descriptor for category field.
+	skillDescCategory := skillFields[4].Descriptor()
+	// skill.DefaultCategory holds the default value on creation for the category field.
+	skill.DefaultCategory = skillDescCategory.Default.(string)
+	// skillDescStatus is the schema descriptor for status field.
+	skillDescStatus := skillFields[7].Descriptor()
+	// skill.DefaultStatus holds the default value on creation for the status field.
+	skill.DefaultStatus = skillDescStatus.Default.(string)
 	systemMixin := schema.System{}.Mixin()
 	system.Policy = privacy.NewPolicies(schema.System{})
 	system.Hooks[0] = func(next ent.Mutator) ent.Mutator {
@@ -711,6 +841,31 @@ func init() {
 	thread.DefaultUpdatedAt = threadDescUpdatedAt.Default.(func() time.Time)
 	// thread.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	thread.UpdateDefaultUpdatedAt = threadDescUpdatedAt.UpdateDefault.(func() time.Time)
+	tokentransactionMixin := schema.TokenTransaction{}.Mixin()
+	tokentransactionMixinHooks1 := tokentransactionMixin[1].Hooks()
+	tokentransaction.Hooks[0] = tokentransactionMixinHooks1[0]
+	tokentransactionMixinInters1 := tokentransactionMixin[1].Interceptors()
+	tokentransaction.Interceptors[0] = tokentransactionMixinInters1[0]
+	tokentransactionMixinFields0 := tokentransactionMixin[0].Fields()
+	_ = tokentransactionMixinFields0
+	tokentransactionMixinFields1 := tokentransactionMixin[1].Fields()
+	_ = tokentransactionMixinFields1
+	tokentransactionFields := schema.TokenTransaction{}.Fields()
+	_ = tokentransactionFields
+	// tokentransactionDescCreatedAt is the schema descriptor for created_at field.
+	tokentransactionDescCreatedAt := tokentransactionMixinFields0[0].Descriptor()
+	// tokentransaction.DefaultCreatedAt holds the default value on creation for the created_at field.
+	tokentransaction.DefaultCreatedAt = tokentransactionDescCreatedAt.Default.(func() time.Time)
+	// tokentransactionDescUpdatedAt is the schema descriptor for updated_at field.
+	tokentransactionDescUpdatedAt := tokentransactionMixinFields0[1].Descriptor()
+	// tokentransaction.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	tokentransaction.DefaultUpdatedAt = tokentransactionDescUpdatedAt.Default.(func() time.Time)
+	// tokentransaction.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	tokentransaction.UpdateDefaultUpdatedAt = tokentransactionDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// tokentransactionDescDeletedAt is the schema descriptor for deleted_at field.
+	tokentransactionDescDeletedAt := tokentransactionMixinFields1[0].Descriptor()
+	// tokentransaction.DefaultDeletedAt holds the default value on creation for the deleted_at field.
+	tokentransaction.DefaultDeletedAt = tokentransactionDescDeletedAt.Default.(int)
 	traceMixin := schema.Trace{}.Mixin()
 	trace.Policy = privacy.NewPolicies(schema.Trace{})
 	trace.Hooks[0] = func(next ent.Mutator) ent.Mutator {
@@ -866,12 +1021,24 @@ func init() {
 	userDescLastName := userFields[5].Descriptor()
 	// user.DefaultLastName holds the default value on creation for the last_name field.
 	user.DefaultLastName = userDescLastName.Default.(string)
+	// userDescNickname is the schema descriptor for nickname field.
+	userDescNickname := userFields[6].Descriptor()
+	// user.DefaultNickname holds the default value on creation for the nickname field.
+	user.DefaultNickname = userDescNickname.Default.(string)
+	// userDescTokenBalance is the schema descriptor for token_balance field.
+	userDescTokenBalance := userFields[7].Descriptor()
+	// user.DefaultTokenBalance holds the default value on creation for the token_balance field.
+	user.DefaultTokenBalance = userDescTokenBalance.Default.(int64)
+	// userDescPhone is the schema descriptor for phone field.
+	userDescPhone := userFields[8].Descriptor()
+	// user.DefaultPhone holds the default value on creation for the phone field.
+	user.DefaultPhone = userDescPhone.Default.(string)
 	// userDescIsOwner is the schema descriptor for is_owner field.
-	userDescIsOwner := userFields[7].Descriptor()
+	userDescIsOwner := userFields[10].Descriptor()
 	// user.DefaultIsOwner holds the default value on creation for the is_owner field.
 	user.DefaultIsOwner = userDescIsOwner.Default.(bool)
 	// userDescScopes is the schema descriptor for scopes field.
-	userDescScopes := userFields[8].Descriptor()
+	userDescScopes := userFields[11].Descriptor()
 	// user.DefaultScopes holds the default value on creation for the scopes field.
 	user.DefaultScopes = userDescScopes.Default.([]string)
 	userprojectMixin := schema.UserProject{}.Mixin()
@@ -918,6 +1085,35 @@ func init() {
 	userrole.DefaultUpdatedAt = userroleDescUpdatedAt.Default.(func() time.Time)
 	// userrole.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	userrole.UpdateDefaultUpdatedAt = userroleDescUpdatedAt.UpdateDefault.(func() time.Time)
+	userskillMixin := schema.UserSkill{}.Mixin()
+	userskillMixinHooks1 := userskillMixin[1].Hooks()
+	userskill.Hooks[0] = userskillMixinHooks1[0]
+	userskillMixinInters1 := userskillMixin[1].Interceptors()
+	userskill.Interceptors[0] = userskillMixinInters1[0]
+	userskillMixinFields0 := userskillMixin[0].Fields()
+	_ = userskillMixinFields0
+	userskillMixinFields1 := userskillMixin[1].Fields()
+	_ = userskillMixinFields1
+	userskillFields := schema.UserSkill{}.Fields()
+	_ = userskillFields
+	// userskillDescCreatedAt is the schema descriptor for created_at field.
+	userskillDescCreatedAt := userskillMixinFields0[0].Descriptor()
+	// userskill.DefaultCreatedAt holds the default value on creation for the created_at field.
+	userskill.DefaultCreatedAt = userskillDescCreatedAt.Default.(func() time.Time)
+	// userskillDescUpdatedAt is the schema descriptor for updated_at field.
+	userskillDescUpdatedAt := userskillMixinFields0[1].Descriptor()
+	// userskill.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	userskill.DefaultUpdatedAt = userskillDescUpdatedAt.Default.(func() time.Time)
+	// userskill.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	userskill.UpdateDefaultUpdatedAt = userskillDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// userskillDescDeletedAt is the schema descriptor for deleted_at field.
+	userskillDescDeletedAt := userskillMixinFields1[0].Descriptor()
+	// userskill.DefaultDeletedAt holds the default value on creation for the deleted_at field.
+	userskill.DefaultDeletedAt = userskillDescDeletedAt.Default.(int)
+	// userskillDescEnabled is the schema descriptor for enabled field.
+	userskillDescEnabled := userskillFields[2].Descriptor()
+	// userskill.DefaultEnabled holds the default value on creation for the enabled field.
+	userskill.DefaultEnabled = userskillDescEnabled.Default.(bool)
 }
 
 const (
